@@ -1,0 +1,41 @@
+{% extends "base.html" %}{% load ui %}
+{% block title %}{% if job %}Edit job{% else %}Post a job{% endif %}{% endblock %}{% block heading %}{% if job %}Edit {{ job.title }}{% else %}Post a new job{% endif %}{% endblock %}
+{% block content %}
+<form method="post" class="grid g-main" novalidate>{% csrf_token %}
+  <div class="card form">
+    <div class="f2">{% include "_field.html" with f=form.title %}{% include "_field.html" with f=form.job_type %}</div>
+    <div class="f3">{% include "_field.html" with f=form.location %}{% include "_field.html" with f=form.ctc_lpa %}{% include "_field.html" with f=form.openings %}</div>
+    {% include "_field.html" with f=form.skills %}
+    <div>
+      <div class="row between"><label class="l" for="id_description">Job description</label><button type="button" class="btn ghost sm" id="draft">{% icon 'spark' 15 %}Write with AI</button></div>
+      {{ form.description }}<div class="help" id="draft-src">Type a title and skills, then let the AI draft it. Always read and edit before posting.</div>
+      {% for e in form.description.errors %}<div class="err">{{ e }}</div>{% endfor %}
+    </div>
+  </div>
+  <div class="stack">
+    <div class="card form">
+      <h3>Eligibility</h3>
+      <div class="f2">{% include "_field.html" with f=form.min_cgpa %}{% include "_field.html" with f=form.max_backlogs %}</div>
+      <div><label class="l">Courses</label><div class="checks">{% for cb in form.courses %}<label>{{ cb.tag }}{{ cb.choice_label }}</label>{% endfor %}</div><div class="help">{{ form.courses.help_text }}</div></div>
+      {% include "_field.html" with f=form.deadline %}
+    </div>
+    <div class="card"><p class="small mute">Every new or edited job is checked by the placement cell before students can see it.</p><button class="btn accent block">{% icon 'check' 16 %}{% if job %}Save changes{% else %}Send for approval{% endif %}</button></div>
+  </div>
+</form>
+{% endblock %}
+{% block scripts %}<script>
+document.getElementById("draft").addEventListener("click", async (e) => {
+  const b = e.currentTarget, src = document.getElementById("draft-src"), d = document.getElementById("id_description");
+  const fd = new FormData();
+  fd.append("title", document.getElementById("id_title").value);
+  fd.append("skills", document.getElementById("id_skills").value);
+  fd.append("type", document.getElementById("id_job_type").selectedOptions[0].text);
+  fd.append("csrfmiddlewaretoken", document.querySelector("[name=csrfmiddlewaretoken]").value);
+  b.disabled = true; b.lastChild.textContent = "Writing…";
+  try {
+    const r = await fetch("{% url 'draft_jd' %}", {method: "POST", body: fd}), j = await r.json();
+    if (j.error) { src.textContent = j.error; } else { d.value = j.text; src.textContent = "Drafted by " + j.source + ". Please review before posting."; }
+  } catch (err) { src.textContent = "Could not reach the AI. Write it yourself or try again."; }
+  b.disabled = false; b.lastChild.textContent = "Write with AI";
+});
+</script>{% endblock %}

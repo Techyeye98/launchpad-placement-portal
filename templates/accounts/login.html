@@ -1,0 +1,14 @@
+{% extends "_auth.html" %}{% block title %}Log in{% endblock %}
+{% block content %}
+<span class="eyebrow">Welcome back</span><h1>Log in to {{ BRAND }}</h1>
+<p class="mute">Students, recruiters and the placement cell use the same login.</p>
+<form method="post" class="form" style="margin-top:22px">{% csrf_token %}
+  {% if form.non_field_errors %}<div class="msg error">Username or password is wrong.</div>{% endif %}
+  <div><label class="l" for="id_username">Username</label><input class="in" name="username" id="id_username" autofocus required value="{{ form.username.value|default:'' }}"></div>
+  <div><label class="l" for="id_password">Password</label><input class="in" type="password" name="password" id="id_password" required></div>
+  <input type="hidden" name="next" value="{{ next }}">
+  <button class="btn accent block lg">Log in</button>
+</form>
+<p class="small mute" style="margin-top:16px">New here? <a href="{% url 'register' 'student' %}"><b>Student sign up</b></a> · <a href="{% url 'register' 'recruiter' %}"><b>Recruiter sign up</b></a></p>
+<div class="demo"><b>Demo logins</b> (password <code>Demo@1234</code>)<br>Student <code>aarav</code> · Recruiter <code>zentrix_hr</code> · Placement cell <code>tpo</code></div>
+{% endblock %}

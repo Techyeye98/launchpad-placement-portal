@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% load ui %}
+{% block title %}Notices{% endblock %}{% block heading %}Notices to students{% endblock %}
+{% block content %}
+<div class="grid g-side">
+  <form method="post" class="card form" novalidate>{% csrf_token %}<h3>New notice</h3>
+    {% include "_field.html" with f=form.title %}{% include "_field.html" with f=form.body %}
+    <label class="row gap8 small">{{ form.pinned }} Pin to the top</label>
+    <button class="btn accent">{% icon 'bell' 16 %}Publish</button></form>
+  <div class="card"><div class="list">{% for n in items %}<div style="align-items:flex-start"><div class="grow"><div class="title">{% if n.pinned %}<span class="chip accent" style="margin-right:6px">Pinned</span>{% endif %}{{ n.title }}</div><div class="small mute" style="margin-top:4px">{{ n.body|linebreaksbr }}</div><div class="small mono mute" style="margin-top:6px">{{ n.created|date:"d M Y, H:i" }}</div></div>
+    <form method="post" action="{% url 'tpo_notice_delete' n.pk %}">{% csrf_token %}<button class="btn danger sm" onclick="return confirm('Delete this notice?')">Delete</button></form></div>{% empty %}<div class="empty">No notices yet.</div>{% endfor %}</div></div>
+</div>
+{% endblock %}

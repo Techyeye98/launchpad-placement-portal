@@ -1,0 +1,15 @@
+[
+ ["M1", "Login as student aarav; open home", "Pipeline counts, 4 AI-ranked jobs, notices", "Pass"],
+ ["M2", "Upload resume PDF on Profile", "6 new skills added (Django, REST API, PostgreSQL, Docker...)", "Pass"],
+ ["M3", "AI roadmap for Django Developer (Ollama)", "3-week JSON plan in 19 s, missing skills covered", "Pass"],
+ ["M4", "Start mock interview for ML Engineer (Ollama)", "3 technical + 2 HR questions in 13 s", "Pass"],
+ ["M5", "Submit 5 answers (good, good, 4 words, good, blank)", "8, 7, 6, 7, 0 in 27 s; overall 56. Bug: short answer over-scored, fixed (cap 3)", "Pass after fix"],
+ ["M6", "Recruiter: Write with AI on job form", "Description drafted in 7 s, no invented salary", "Pass"],
+ ["M7", "Post job, then open recruiter home", "Job saved as Waiting for TPO. Bug: new job listed last, fixed (order by date)", "Pass after fix"],
+ ["M8", "Shortlist top 1 for ML Engineer", "Highest-scoring Applied candidate shortlisted", "Pass"],
+ ["M9", "TPO publishes job of unverified company", "'Approve the company first'; works after Verify", "Pass"],
+ ["M10", "Student sara (CGPA 5.8, 1 backlog) applies", "Blocked with both reasons shown", "Pass"],
+ ["M11", "Student opens /t/ and /r/", "HTTP 403 for both", "Pass"],
+ ["M12", "TPO dashboard charts without internet libraries", "Both Chart.js charts render (bundled)", "Pass"],
+ ["M13", "Narrow window (800 px)", "Bug: top bar wrapped; fixed (title ellipsis, chip hidden)", "Pass after fix"]
+]

@@ -1,0 +1,32 @@
+{% extends "base.html" %}{% load ui %}
+{% block title %}Profile{% endblock %}{% block heading %}Your placement profile{% endblock %}
+{% block content %}
+<form method="post" enctype="multipart/form-data" class="grid g-main" novalidate>{% csrf_token %}
+  <div class="card form">
+    <h3>Personal & academic</h3>
+    <div class="f2">{% include "_field.html" with f=form.first_name %}{% include "_field.html" with f=form.last_name %}</div>
+    <div class="f2">{% include "_field.html" with f=form.email %}{% include "_field.html" with f=form.phone %}</div>
+    <div class="f3">{% include "_field.html" with f=form.enrollment_no %}{% include "_field.html" with f=form.course %}{% include "_field.html" with f=form.grad_year %}</div>
+    <div class="f2">{% include "_field.html" with f=form.cgpa %}{% include "_field.html" with f=form.backlogs %}</div>
+    <h3 style="margin-top:8px">Skills & links</h3>
+    {% include "_field.html" with f=form.skills %}
+    {% include "_field.html" with f=form.bio %}
+    <div class="f2">{% include "_field.html" with f=form.github %}{% include "_field.html" with f=form.linkedin %}</div>
+    <div><button class="btn accent">{% icon 'check' 16 %}Save profile</button></div>
+  </div>
+  <div class="stack">
+    <div class="card">
+      <span class="eyebrow">AI resume parser</span><h3>Resume (PDF)</h3>
+      <p class="small mute">Upload a text PDF (not a photo). The parser reads it and adds any skills it finds to your profile.</p>
+      {% if p.resume %}<div class="ai-box" style="margin-bottom:12px"><div class="row gap8">{% icon 'file' 18 %}<b class="ellipsis small">{{ p.resume.name|cut:"resumes/" }}</b></div><div class="src" style="margin-top:6px">{{ p.resume_text|wordcount }} words read</div></div>{% endif %}
+      {{ form.resume }}{% for e in form.resume.errors %}<div class="err">{{ e }}</div>{% endfor %}
+    </div>
+    <div class="card">
+      <span class="eyebrow">Your skills</span>
+      <div class="tags">{% for s in p.skills_list %}<span class="tag">{{ s }}</span>{% empty %}<span class="small mute">None yet.</span>{% endfor %}</div>
+      <div class="row between" style="margin-top:16px"><span class="small mute">Profile strength</span><b class="mono">{{ p.completeness }}%</b></div>
+      <div class="meter accent" style="margin-top:6px"><i style="width:{{ p.completeness }}%"></i></div>
+    </div>
+  </div>
+</form>
+{% endblock %}

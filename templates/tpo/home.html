@@ -1,0 +1,46 @@
+{% extends "base.html" %}{% load static ui %}
+{% block title %}Insights{% endblock %}{% block heading %}Placement insights · Batch 2027{% endblock %}
+{% block actions %}<a class="btn ghost" href="{% url 'tpo_export' %}">{% icon 'download' 16 %}Placement report CSV</a>{% if a.pending %}<a class="btn accent" href="{% url 'tpo_approvals' %}">{{ a.pending }} pending approval{{ a.pending|pluralize }}</a>{% endif %}{% endblock %}
+{% block content %}
+<div class="grid g4" style="margin-bottom:18px">
+  <div class="card kpi ink"><span class="eyebrow">Placement rate</span><div class="v" style="color:#fff">{{ a.rate }}<small>%</small></div><div class="meter accent" style="margin-top:12px;background:#2A2E34"><i style="width:{{ a.rate }}%"></i></div><div class="foot">{{ a.placed }} of {{ a.total }} students placed</div></div>
+  <div class="card kpi hot"><span class="ic-box">{% icon 'cash' 18 %}</span><span class="eyebrow">Average CTC</span><div class="v">{{ a.avg_ctc }}<small>LPA</small></div><div class="foot">Highest {{ a.max_ctc }} LPA</div></div>
+  <div class="card kpi"><span class="ic-box">{% icon 'building' 18 %}</span><span class="eyebrow">Recruiters</span><div class="v">{{ a.companies }}</div><div class="foot">{{ a.open_jobs }} jobs open now</div></div>
+  <div class="card kpi"><span class="ic-box">{% icon 'layers' 18 %}</span><span class="eyebrow">Applications</span><div class="v">{{ a.apps }}</div><div class="foot">across all drives</div></div>
+</div>
+<div class="grid g2" style="margin-bottom:18px">
+  <div class="card"><div class="card-h"><h3>Placed vs total, by course</h3></div><div style="height:250px"><canvas id="c1"></canvas></div></div>
+  <div class="card"><div class="card-h"><h3>Application funnel</h3></div><div style="height:250px"><canvas id="c2"></canvas></div></div>
+</div>
+<div class="grid g-main">
+  <div class="card">
+    <div class="card-h"><div><span class="eyebrow">Skill gap analysis</span><h3>What companies ask for vs what students have</h3></div></div>
+    <table class="t"><thead><tr><th>Skill</th><th>Jobs asking</th><th>Students who have it</th><th></th></tr></thead><tbody>
+    {% for g in a.gap %}<tr><td class="title">{{ g.skill }}</td><td class="mono">{{ g.jobs }}</td><td class="mono">{{ g.students }} / {{ a.total }}</td><td style="width:38%"><div class="meter {% if g.students|pct:a.total < 35 %}accent{% else %}ok{% endif %}"><i style="width:{{ g.students|pct:a.total }}%"></i></div></td></tr>{% endfor %}
+    </tbody></table>
+    <p class="small mute" style="margin-top:12px">Orange bars = fewer than 35% of students have a skill companies want. Good topics for the next training workshop.</p>
+  </div>
+  <div class="stack">
+    <div class="card"><div class="card-h"><h3>Top recruiters</h3></div>
+      <div class="list">{% for c in recruiters %}<div><div class="logo-sq">{{ c.name|first }}</div><div class="grow"><div class="title">{{ c.name }}</div><div class="small mute">{{ c.posts }} job{{ c.posts|pluralize }}</div></div><b class="mono">{{ c.hires }}</b><span class="small mute">hired</span></div>{% endfor %}</div></div>
+    <div class="card"><div class="card-h"><h3>Activity log</h3>{% icon 'shield' 18 %}</div>
+      {% for x in activity %}<div class="small" style="padding:6px 0;border-top:1px solid var(--line2)"><span class="mono mute">{{ x.created|date:"d M H:i" }}</span> · <b>{{ x.user.username|default:"system" }}</b> {{ x.action }}</div>{% endfor %}</div>
+  </div>
+</div>
+{{ chart|json_script:"chart-data" }}
+{% endblock %}
+{% block scripts %}
+<script src="{% static 'js/chart.umd.js' %}"></script>
+<script>
+const D = JSON.parse(document.getElementById("chart-data").textContent);
+if (window.Chart) {
+  Chart.defaults.font.family = "IBM Plex Sans"; Chart.defaults.color = "#7D838C"; Chart.defaults.borderColor = "#EEF0F2";
+  new Chart(document.getElementById("c1"), {type: "bar", data: {labels: D.course.map(x => x.course), datasets: [
+      {label: "Total", data: D.course.map(x => x.total), backgroundColor: "#DDE0E4", borderRadius: 6},
+      {label: "Placed", data: D.course.map(x => x.placed), backgroundColor: "#F0552B", borderRadius: 6}]},
+    options: {maintainAspectRatio: false, plugins: {legend: {position: "bottom", labels: {boxWidth: 10}}}, scales: {y: {beginAtZero: true, ticks: {precision: 0}}, x: {grid: {display: false}}}}});
+  new Chart(document.getElementById("c2"), {type: "bar", data: {labels: Object.keys(D.status), datasets: [
+      {data: Object.values(D.status), backgroundColor: ["#2B57D0", "#A86A0A", "#F0552B", "#0D7A60", "#BF3527"], borderRadius: 6}]},
+    options: {indexAxis: "y", maintainAspectRatio: false, plugins: {legend: {display: false}}, scales: {x: {beginAtZero: true, ticks: {precision: 0}}, y: {grid: {display: false}}}}});
+}
+</script>{% endblock %}

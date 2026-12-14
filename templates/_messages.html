@@ -1,0 +1,1 @@
+{% load ui %}{% if messages %}<div class="msgs">{% for m in messages %}<div class="msg {{ m.tags }}">{% if m.tags == 'success' %}{% icon 'check' 16 %}{% elif m.tags == 'error' %}{% icon 'x' 16 %}{% else %}{% icon 'spark' 16 %}{% endif %}<span>{{ m }}</span></div>{% endfor %}</div>{% endif %}

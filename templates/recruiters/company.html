@@ -1,0 +1,16 @@
+{% extends "base.html" %}{% load ui %}
+{% block title %}Company{% endblock %}{% block heading %}Company profile{% endblock %}
+{% block content %}
+<div class="grid g-main">
+  <form method="post" class="card form" novalidate>{% csrf_token %}
+    <div class="f2">{% include "_field.html" with f=form.name %}{% include "_field.html" with f=form.industry %}</div>
+    <div class="f2">{% include "_field.html" with f=form.website %}{% include "_field.html" with f=form.location %}</div>
+    {% include "_field.html" with f=form.about %}
+    <div><button class="btn accent">{% icon 'check' 16 %}Save</button></div>
+  </form>
+  <div class="card"><span class="eyebrow">Verification</span>
+    {% if c.approved %}<div class="row gap8"><span class="chip ok">Verified</span><span class="small mute">Students can see your jobs.</span></div>
+    {% else %}<div class="row gap8"><span class="chip warn">Pending</span><span class="small mute">The placement cell checks every new company once.</span></div>{% endif %}
+  </div>
+</div>
+{% endblock %}

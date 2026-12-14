@@ -1,0 +1,1 @@
+{"manual_stat": "13 / 13", "finding": "Live testing with Qwen 2.5 7B found that the model gave 6/10 to a four-word answer, so a code rule now caps very short answers at 3/10. Blank answers always score 0."}

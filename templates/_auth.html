@@ -1,0 +1,10 @@
+{% load static %}<!doctype html>
+<html lang="en"><head>{% include "_head.html" %}<title>{% block title %}{% endblock %} · {{ BRAND }}</title></head>
+<body class="pub"><div class="auth">
+  <div class="side">
+    <a class="brand" href="/" style="color:#fff"><img src="{% static 'img/logo.svg' %}" width="32" height="32" alt="">{{ BRAND }}</a>
+    <h2>Every student deserves to know <em>why</em> they fit a job.</h2>
+    <p class="quote">Explainable match scores, an honest skill gap, and practice interviews. All in one place, for the whole campus.</p>
+  </div>
+  <div class="box"><div>{% include "_messages.html" %}{% block content %}{% endblock %}</div></div>
+</div></body></html>

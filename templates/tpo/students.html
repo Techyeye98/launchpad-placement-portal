@@ -1,0 +1,16 @@
+{% extends "base.html" %}{% load ui %}
+{% block title %}Students{% endblock %}{% block heading %}Students{% endblock %}
+{% block content %}
+<form class="filters" method="get">
+  <div class="search">{% icon 'search' 17 %}<input class="in" name="q" value="{{ q }}" placeholder="Name, enrollment no. or skill"></div>
+  <select class="in" name="course" onchange="this.form.submit()"><option value="">All courses</option>{% for v, l in courses %}<option value="{{ v }}" {% if course == v %}selected{% endif %}>{{ l }}</option>{% endfor %}</select>
+  <select class="in" name="placed" onchange="this.form.submit()"><option value="">Placed + not placed</option><option value="yes" {% if placed == 'yes' %}selected{% endif %}>Placed</option><option value="no" {% if placed == 'no' %}selected{% endif %}>Not placed yet</option></select>
+  <button class="btn">Filter</button>
+</form>
+<div class="card flush"><table class="t"><thead><tr><th>Student</th><th>Course</th><th>CGPA</th><th>Skills</th><th>Applications</th><th>Status</th></tr></thead><tbody>
+{% for s in rows %}<tr><td><div class="title">{{ s }}</div><div class="small mute mono">{{ s.enrollment_no }}</div></td><td>{{ s.get_course_display }}</td><td class="mono">{{ s.cgpa }}</td>
+<td style="max-width:340px"><div class="tags">{% for x in s.skills_list|slice:":5" %}<span class="tag">{{ x }}</span>{% endfor %}{% if s.skills_list|length > 5 %}<span class="small mute">+{{ s.skills_list|length|add:"-5" }}</span>{% endif %}</div></td>
+<td class="mono">{{ s.n }}</td><td>{% if s.sel %}<span class="chip ok">Placed</span>{% else %}<span class="chip">Searching</span>{% endif %}</td></tr>
+{% empty %}<tr><td colspan="6"><div class="empty">No students match.</div></td></tr>{% endfor %}
+</tbody></table></div>
+{% endblock %}

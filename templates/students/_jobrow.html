@@ -1,0 +1,9 @@
+{% load ui %}<a class="job" href="{% url 'student_job' job.pk %}">
+  {% ring m.score 62 %}
+  <div style="min-width:0">
+    <div class="row gap8 wrap"><h3>{{ job.title }}</h3><span class="chip">{{ job.get_job_type_display }}</span>{% if applied %}<span class="chip info">Applied</span>{% elif reasons %}<span class="chip bad">Not eligible</span>{% endif %}</div>
+    <div class="meta"><span>{% icon 'building' 15 %}{{ job.company.name }}</span><span>{% icon 'pin' 15 %}{{ job.location }}</span><span>{% icon 'cash' 15 %}{{ job.ctc_lpa }} LPA</span><span>{% icon 'clock' 15 %}Apply by {{ job.deadline|date:"d M" }}</span></div>
+    <div class="tags" style="margin-top:10px">{% for s in m.matched %}<span class="tag have">{{ s }}</span>{% endfor %}{% for s in m.missing %}<span class="tag need">{{ s }}</span>{% endfor %}</div>
+  </div>
+  <span class="btn ghost sm">View {% icon 'arrow' 15 %}</span>
+</a>

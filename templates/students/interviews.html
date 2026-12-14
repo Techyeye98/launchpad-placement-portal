@@ -1,0 +1,21 @@
+{% extends "base.html" %}{% load ui %}
+{% block title %}Mock interview{% endblock %}{% block heading %}AI mock interview{% endblock %}
+{% block content %}
+<div class="grid g-main">
+  <div class="card">
+    <div class="card-h"><h3>Past interviews</h3></div>
+    {% if items %}<table class="t"><thead><tr><th>Role</th><th>Date</th><th>Model</th><th class="right">Score</th></tr></thead><tbody>
+    {% for iv in items %}<tr><td><a href="{% url 'student_interview' iv.pk %}" class="title">{{ iv.role_title }}</a></td><td class="small">{{ iv.created|date:"d M, H:i" }}</td><td class="small mute">{{ iv.source|truncatechars:38 }}</td><td class="right">{% if iv.done %}<b class="mono">{{ iv.overall }}</b>/100{% else %}<a class="chip warn" href="{% url 'student_interview' iv.pk %}">Continue</a>{% endif %}</td></tr>{% endfor %}
+    </tbody></table>{% else %}<div class="empty">{% icon 'mic' 34 %}<div>No practice yet. Start one on the right.</div></div>{% endif %}
+  </div>
+  <div class="card ink">
+    <span class="eyebrow">New practice round</span><h3 style="color:#fff">5 questions, scored by AI</h3>
+    <p class="small mute">3 technical questions from the job's skills + 2 HR questions. Each answer gets a score out of 10, what was good, what to improve and a model answer.</p>
+    <form method="post" class="form" onsubmit="this.querySelector('button').innerText='Writing questions…'">{% csrf_token %}
+      <select class="in" name="job"><option value="">Pick a job…</option>{% for j in jobs %}<option value="{{ j.pk }}">{{ j.title }} · {{ j.company.name }}</option>{% endfor %}</select>
+      <input class="in" name="role" placeholder="…or type any role, e.g. Python Developer">
+      <button class="btn accent block">{% icon 'mic' 16 %}Start interview</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

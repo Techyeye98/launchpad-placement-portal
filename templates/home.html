@@ -1,0 +1,68 @@
+{% load static ui %}<!doctype html>
+<html lang="en"><head>{% include "_head.html" %}<title>{{ BRAND }} · AI Campus Placement Portal</title></head>
+<body class="pub">
+<header class="pnav">
+  <a class="brand" href="/"><img src="{% static 'img/logo.svg' %}" width="32" height="32" alt="">{{ BRAND }}</a>
+  <span class="sp"></span>
+  <a class="lnk" href="#how">How it works</a><a class="lnk" href="#roles">For whom</a>
+  <a class="btn ghost" href="{% url 'login' %}">Log in</a>
+  <a class="btn" href="{% url 'register' 'student' %}">Create account</a>
+</header>
+
+<section class="hero">
+  <div>
+    <span class="eyebrow">AI Campus Placement Portal · TYBCA AI-604</span>
+    <h1>From resume to <em>offer letter</em>, on one campus portal.</h1>
+    <p class="lead">Students see how well they fit every job before they apply. Recruiters get applicants ranked by an explainable AI match score. The placement cell watches the whole drive live.</p>
+    <div class="cta">
+      <a class="btn accent lg" href="{% url 'register' 'student' %}">I'm a student {% icon 'arrow' 18 %}</a>
+      <a class="btn ghost lg" href="{% url 'register' 'recruiter' %}">I'm hiring</a>
+    </div>
+  </div>
+  <div class="mock">
+    <div class="card">
+      <div class="row between"><span class="eyebrow">Best match for you</span><span class="chip ok">Eligible</span></div>
+      <div class="row" style="gap:18px;margin-top:8px">
+        {% ring 86 76 %}
+        <div class="grow"><h3 style="margin:0">ML Engineer (Fresher)</h3><div class="meta"><span>{% icon 'building' 15 %}Zentrix AI</span><span>{% icon 'cash' 15 %}7.5 LPA</span></div></div>
+      </div>
+      <div style="margin-top:18px"><span class="eyebrow">Skills</span>
+        <div class="tags"><span class="tag have">Python</span><span class="tag have">Scikit-learn</span><span class="tag have">Pandas</span><span class="tag have">Git</span><span class="tag need">Deep Learning</span></div></div>
+      <div class="ai-box" style="margin-top:18px"><span class="eyebrow">AI roadmap · Week 1</span><span class="small">Kaggle Learn: Intro to Deep Learning, then build an image classifier with Keras.</span></div>
+    </div>
+    <div class="card float ink"><span class="eyebrow" style="color:#8F959E">Mock interview</span><div class="row"><b style="font:600 30px var(--h)">78</b><span class="mute small">/100 · 5 questions<br>scored by AI</span></div></div>
+  </div>
+</section>
+
+<section class="band"><div class="in-band">
+  <div><b>{{ stats.jobs }}</b><span>Open jobs</span></div>
+  <div><b>{{ stats.companies }}</b><span>Verified recruiters</span></div>
+  <div><b>{{ stats.students }}</b><span>Students</span></div>
+  <div><b>{{ stats.placed }}</b><span>Students placed</span></div>
+  <div><b>{{ stats.avg_ctc|floatformat:1 }}</b><span>Avg CTC (LPA)</span></div>
+</div></section>
+
+<section class="sec" id="how">
+  <span class="eyebrow">How it works</span>
+  <h2>Five AI helpers, each doing one clear job.</h2>
+  <div class="feat">
+    <div class="card"><span class="n">01 · RESUME PARSER</span><h3 style="margin-top:8px">Upload PDF, skills fill in</h3><p class="mute">pdfplumber reads the resume and a skill dictionary with 100+ names and aliases finds your skills.</p></div>
+    <div class="card"><span class="n">02 · MATCH SCORE</span><h3 style="margin-top:8px">Know your fit, 0 to 100</h3><p class="mute">70% skill overlap + 30% TF-IDF text similarity. Name, gender and photo are never used.</p></div>
+    <div class="card"><span class="n">03 · SKILL ROADMAP</span><h3 style="margin-top:8px">Close the gap in 3 weeks</h3><p class="mute">The LLM turns your missing skills into a week-by-week plan with free resources.</p></div>
+    <div class="card"><span class="n">04 · MOCK INTERVIEW</span><h3 style="margin-top:8px">Practise for the real one</h3><p class="mute">Questions written from the job description, every answer scored with tips and a model answer.</p></div>
+    <div class="card"><span class="n">05 · JD WRITER</span><h3 style="margin-top:8px">Recruiters post faster</h3><p class="mute">Type a title and skills, the AI drafts the description, the recruiter edits and posts.</p></div>
+    <div class="card"><span class="n">06 · LIVE INSIGHTS</span><h3 style="margin-top:8px">Placement cell analytics</h3><p class="mute">Placement rate by course, application funnel, and which skills companies want but students lack.</p></div>
+  </div>
+</section>
+
+<section class="sec" id="roles" style="padding-top:0">
+  <span class="eyebrow">Three roles, one portal</span>
+  <h2>Built around how a college placement drive really runs.</h2>
+  <div class="roles">
+    <div><span class="chip info">Student</span><h3 style="margin-top:12px">Find, fit, apply</h3><ul><li>Profile + resume upload</li><li>Jobs ranked by match score</li><li>Eligibility check (CGPA, backlogs, course)</li><li>Application tracker + mock interview</li></ul></div>
+    <div><span class="chip accent">Recruiter</span><h3 style="margin-top:12px">Post, rank, hire</h3><ul><li>Company profile, verified by TPO</li><li>Post jobs with AI-written JD</li><li>Applicants ranked by AI score</li><li>Shortlist top N in one click, CSV export</li></ul></div>
+    <div><span class="chip ok">Placement cell</span><h3 style="margin-top:12px">Approve, track, report</h3><ul><li>Approve companies and job posts</li><li>Dashboard: placement %, CTC, funnel</li><li>Skill demand vs supply gap</li><li>Notices + full CSV placement report</li></ul></div>
+  </div>
+</section>
+<footer class="pfoot"><div><span>{{ BRAND }} · AI Campus Placement Portal</span><span>TYBCA (AI &amp; DA) · AI-604 Project · VNSGU</span></div></footer>
+</body></html>

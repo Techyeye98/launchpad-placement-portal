@@ -1,0 +1,21 @@
+{% extends "base.html" %}{% load ui %}
+{% block title %}Applicants{% endblock %}{% block crumb %} / {{ job.title }}{% endblock %}{% block heading %}Applicants ranked by AI match{% endblock %}
+{% block actions %}<a class="btn ghost" href="{% url 'job_export' job.pk %}">{% icon 'download' 16 %}CSV</a>{% endblock %}
+{% block content %}
+<div class="row between wrap" style="margin-bottom:16px">
+  <div class="filters" style="margin:0"><a class="chip {% if not status %}accent{% endif %}" href="?">All · {{ job.applications.count }}</a>{% for v, l in statuses %}<a class="chip {% if status == v %}accent{% endif %}" href="?status={{ v }}">{{ l }} · {% for k, n in counts.items %}{% if k == v %}{{ n }}{% endif %}{% endfor %}</a>{% endfor %}</div>
+  <form method="post" class="row gap8">{% csrf_token %}<span class="small mute">Shortlist top</span><input class="in" type="number" name="top" value="3" min="1" max="50" style="width:72px"><button class="btn accent sm">{% icon 'spark' 15 %}Shortlist by score</button></form>
+</div>
+<div class="card flush">
+{% if rows %}<table class="t"><thead><tr><th>#</th><th>Candidate</th><th>Match</th><th>Skills</th><th>CGPA</th><th>Status</th></tr></thead><tbody>
+{% for a, m in rows %}<tr>
+  <td class="mono mute">{{ forloop.counter }}</td>
+  <td><a href="{% url 'applicant' a.pk %}" class="title">{{ a.student }}</a><div class="small mute">{{ a.student.get_course_display }} · {{ a.student.enrollment_no }}</div></td>
+  <td><div class="row gap8">{% ring m.score 46 %}<span class="chip {{ m.label|tone }}">{{ m.label }}</span></div></td>
+  <td style="max-width:320px"><div class="tags">{% for s in m.matched %}<span class="tag have">{{ s }}</span>{% endfor %}{% for s in m.missing %}<span class="tag need">{{ s }}</span>{% endfor %}</div></td>
+  <td class="mono">{{ a.student.cgpa }}</td>
+  <td><form method="post" class="row gap8">{% csrf_token %}<input type="hidden" name="app" value="{{ a.pk }}"><select class="in" name="status" onchange="this.form.submit()" style="width:140px;padding:6px 30px 6px 10px;font-size:13.5px">{% for v, l in statuses %}<option value="{{ v }}" {% if a.status == v %}selected{% endif %}>{{ l }}</option>{% endfor %}</select></form></td>
+</tr>{% endfor %}</tbody></table>
+{% else %}<div class="empty">{% icon 'users' 34 %}<div>No applicants in this view yet.</div></div>{% endif %}
+</div>
+{% endblock %}

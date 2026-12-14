@@ -1,0 +1,8 @@
+{% extends "base.html" %}{% load ui %}
+{% block title %}Drives{% endblock %}{% block heading %}Placement drives{% endblock %}
+{% block content %}
+<div class="card flush"><table class="t"><thead><tr><th>Job</th><th>Company</th><th>CTC</th><th>Deadline</th><th>Applicants</th><th>Selected</th><th>Status</th></tr></thead><tbody>
+{% for j in jobs %}<tr><td class="title">{{ j.title }}<div class="small mute">{{ j.get_job_type_display }} · CGPA {{ j.min_cgpa }}+</div></td><td>{{ j.company.name }}</td><td class="mono">{{ j.ctc_lpa }}</td><td class="small">{{ j.deadline|date:"d M Y" }}</td><td class="mono">{{ j.n }}</td><td class="mono">{{ j.sel }} / {{ j.openings }}</td><td><span class="chip {{ j.status|tone }}">{{ j.get_status_display }}</span></td></tr>
+{% empty %}<tr><td colspan="7"><div class="empty">No drives yet.</div></td></tr>{% endfor %}
+</tbody></table></div>
+{% endblock %}

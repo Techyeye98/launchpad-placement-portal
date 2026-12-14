@@ -1,0 +1,15 @@
+{% extends "_auth.html" %}{% block title %}Sign up{% endblock %}
+{% block content %}
+<span class="eyebrow">{% if role == 'RECRUITER' %}For recruiters{% else %}For students{% endif %}</span>
+<h1>{% if role == 'RECRUITER' %}Hire from our campus{% else %}Create your student account{% endif %}</h1>
+<p class="mute">{% if role == 'RECRUITER' %}Your company is verified by the placement cell before jobs go live.{% else %}Next you'll add your CGPA, skills and resume.{% endif %}</p>
+<form method="post" class="form" style="margin-top:20px" novalidate>{% csrf_token %}
+  {% if form.company_name %}{% include "_field.html" with f=form.company_name %}{% endif %}
+  <div class="f2">{% include "_field.html" with f=form.first_name %}{% include "_field.html" with f=form.last_name %}</div>
+  <div class="f2">{% include "_field.html" with f=form.username %}{% include "_field.html" with f=form.email %}</div>
+  <div class="f2">{% include "_field.html" with f=form.password1 %}{% include "_field.html" with f=form.password2 %}</div>
+  <button class="btn accent block lg">Create account</button>
+</form>
+<p class="small mute" style="margin-top:16px">Already registered? <a href="{% url 'login' %}"><b>Log in</b></a> ·
+{% if role == 'RECRUITER' %}<a href="{% url 'register' 'student' %}">I'm a student</a>{% else %}<a href="{% url 'register' 'recruiter' %}">I'm a recruiter</a>{% endif %}</p>
+{% endblock %}

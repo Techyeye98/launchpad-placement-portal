@@ -1,0 +1,15 @@
+{% extends "base.html" %}{% load ui %}
+{% block title %}Approvals{% endblock %}{% block heading %}Approvals queue{% endblock %}
+{% block content %}
+<div class="grid g2">
+  <div class="card"><div class="card-h"><div><span class="eyebrow">Step 1</span><h3>New companies</h3></div><span class="chip warn">{{ companies|length }}</span></div>
+    <div class="list">{% for c in companies %}<div><div class="logo-sq">{{ c.name|first }}</div><div class="grow"><div class="title">{{ c.name }}</div><div class="small mute">{{ c.industry|default:"Industry not set" }} · {{ c.location }} · {{ c.user.email }}</div></div>
+      <form method="post" class="row gap8">{% csrf_token %}<input type="hidden" name="kind" value="company"><input type="hidden" name="pk" value="{{ c.pk }}"><button class="btn sm" name="ok" value="1">{% icon 'check' 14 %}Verify</button><button class="btn danger sm" name="ok" value="0" onclick="return confirm('Block this company login?')">Block</button></form></div>
+    {% empty %}<div class="empty">{% icon 'check' 30 %}<div>No companies waiting.</div></div>{% endfor %}</div></div>
+  <div class="card"><div class="card-h"><div><span class="eyebrow">Step 2</span><h3>Job posts</h3></div><span class="chip warn">{{ jobs|length }}</span></div>
+    <div class="list">{% for j in jobs %}<div style="align-items:flex-start"><div class="logo-sq">{{ j.company.name|first }}</div><div class="grow"><div class="title">{{ j.title }}</div><div class="small mute">{{ j.company.name }}{% if not j.company.approved %} <span class="chip warn">company unverified</span>{% endif %} · {{ j.ctc_lpa }} LPA · CGPA {{ j.min_cgpa }}+ · closes {{ j.deadline|date:"d M" }}</div><div class="tags" style="margin-top:8px">{% for s in j.skills_list %}<span class="tag">{{ s }}</span>{% endfor %}</div>
+      <details style="margin-top:8px"><summary class="small" style="cursor:pointer">Read description</summary><pre class="jd small" style="margin-top:8px">{{ j.description }}</pre></details></div>
+      <form method="post" class="row gap8">{% csrf_token %}<input type="hidden" name="kind" value="job"><input type="hidden" name="pk" value="{{ j.pk }}"><button class="btn sm" name="ok" value="1">Publish</button><button class="btn danger sm" name="ok" value="0">Reject</button></form></div>
+    {% empty %}<div class="empty">{% icon 'check' 30 %}<div>No job posts waiting.</div></div>{% endfor %}</div></div>
+</div>
+{% endblock %}

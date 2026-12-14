@@ -1,0 +1,37 @@
+{% extends "base.html" %}{% load ui %}
+{% block title %}Home{% endblock %}{% block heading %}Hi {{ user.first_name|default:user.username }}, here's your placement status{% endblock %}
+{% block actions %}<a class="btn accent" href="{% url 'student_jobs' %}">{% icon 'search' 16 %}Browse jobs</a>{% endblock %}
+{% block content %}
+<div class="pipe" style="margin-bottom:18px">{% for k, v in pipeline.items %}<div><b>{{ v }}</b><span>{{ k }}</span></div>{% endfor %}</div>
+<div class="grid g-main">
+  <div class="stack">
+    <div class="card">
+      <div class="card-h"><div><span class="eyebrow">Recommended by AI</span><h3>Best matches for your profile</h3></div><a class="btn ghost sm" href="{% url 'student_jobs' %}">All jobs</a></div>
+      {% if recs %}<div class="jobs">{% for score, job, m, reasons in recs %}{% include "students/_jobrow.html" with applied=False %}{% endfor %}</div>
+      {% else %}<div class="empty">{% icon 'briefcase' 34 %}<div>No new open jobs right now. Check back after the next drive is approved.</div></div>{% endif %}
+    </div>
+    <div class="card">
+      <div class="card-h"><h3>Recent applications</h3><a class="btn ghost sm" href="{% url 'student_applications' %}">Tracker</a></div>
+      {% if apps %}<div class="list">{% for a in apps %}<a href="{% url 'student_job' a.job.pk %}"><div class="logo-sq">{{ a.job.company.name|first }}</div><div class="grow"><div class="title ellipsis">{{ a.job.title }}</div><div class="small mute">{{ a.job.company.name }} · applied {{ a.applied_at|date:"d M" }}</div></div><span class="mono small">{{ a.score }}%</span><span class="chip {{ a.status|tone }}">{{ a.get_status_display }}</span></a>{% endfor %}</div>
+      {% else %}<div class="empty">You haven't applied anywhere yet.</div>{% endif %}
+    </div>
+  </div>
+  <div class="stack">
+    <div class="card ink">
+      <span class="eyebrow">Profile strength</span>
+      <div class="row between"><div class="kpi"><div class="v" style="color:#fff">{{ p.completeness }}<small>%</small></div></div>{% if p.is_placed %}<span class="chip ok">Placed</span>{% endif %}</div>
+      <div class="meter accent" style="margin:14px 0;background:#2A2E34"><i style="width:{{ p.completeness }}%"></i></div>
+      <p class="small mute">{% if not p.resume %}Upload your resume PDF so the AI can read your skills. {% endif %}{% if p.skills_list|length < 3 %}Add at least 3 skills. {% endif %}A complete profile gives better match scores.</p>
+      <a class="btn accent sm" href="{% url 'student_profile' %}">{% icon 'edit' 15 %}Update profile</a>
+    </div>
+    <div class="card">
+      <div class="card-h"><h3>Notices</h3>{% icon 'bell' 18 %}</div>
+      {% for n in notices %}<div class="note" style="margin-bottom:14px"><div class="title small">{% if n.pinned %}<span class="chip accent" style="margin-right:6px">Pinned</span>{% endif %}{{ n.title }}</div><div class="small mute">{{ n.body|truncatewords:22 }}</div></div>{% empty %}<div class="small mute">No notices.</div>{% endfor %}
+    </div>
+    <div class="card">
+      <div class="card-h"><h3>Mock interviews</h3><a class="btn ghost sm" href="{% url 'student_interviews' %}">Practise</a></div>
+      {% for iv in interviews %}<a class="row between" style="padding:6px 0" href="{% url 'student_interview' iv.pk %}"><span class="small ellipsis">{{ iv.role_title }}</span><span class="mono small">{% if iv.done %}{{ iv.overall }}/100{% else %}in progress{% endif %}</span></a>{% empty %}<p class="small mute">Practise with AI questions written from a real job description.</p>{% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

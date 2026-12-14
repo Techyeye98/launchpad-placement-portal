@@ -1,0 +1,56 @@
+{% extends "base.html" %}{% load ui %}
+{% block title %}{{ job.title }}{% endblock %}{% block crumb %} / Jobs / {{ job.company.name }}{% endblock %}{% block heading %}{{ job.title }}{% endblock %}
+{% block actions %}<a class="btn ghost" href="{% url 'student_jobs' %}">Back to jobs</a>{% endblock %}
+{% block content %}
+<div class="grid g-main">
+  <div class="stack">
+    <div class="card">
+      <div class="row" style="gap:16px"><div class="logo-sq" style="width:52px;height:52px;font-size:20px">{{ job.company.name|first }}</div>
+        <div class="grow"><h2 style="margin:0">{{ job.company.name }}</h2><div class="small mute">{{ job.company.industry }}{% if job.company.website %} · {{ job.company.website }}{% endif %}</div></div>
+        <span class="chip {{ job.status|tone }}">{{ job.get_status_display }}</span></div>
+      <div class="grid g4" style="margin-top:20px;gap:12px">
+        <div><span class="eyebrow">CTC</span><b class="mono">{{ job.ctc_lpa }} LPA</b></div>
+        <div><span class="eyebrow">Type</span><b>{{ job.get_job_type_display }}</b></div>
+        <div><span class="eyebrow">Location</span><b>{{ job.location }}</b></div>
+        <div><span class="eyebrow">Apply by</span><b>{{ job.deadline|date:"d M Y" }}</b></div>
+      </div>
+    </div>
+    <div class="card"><h3>Job description</h3><pre class="jd">{{ job.description }}</pre></div>
+    <div class="card"><h3>Eligibility</h3>
+      <div class="meta"><span>Min CGPA <b class="mono">{{ job.min_cgpa }}</b></span><span>Max backlogs <b class="mono">{{ job.max_backlogs }}</b></span><span>{{ job.course_labels }}</span><span>{{ job.openings }} opening{{ job.openings|pluralize }}</span></div>
+      {% if reasons %}<div class="msg error" style="margin-top:14px">{% icon 'x' 16 %}<span>{{ reasons|join:" · " }}</span></div>{% else %}<div class="msg success" style="margin-top:14px">{% icon 'check' 16 %}<span>You meet every eligibility rule for this job.</span></div>{% endif %}
+    </div>
+    <div class="card" id="roadmap">
+      <div class="card-h"><div><span class="eyebrow">AI career coach</span><h3>Skill-gap roadmap</h3></div>
+        <form method="post" action="{% url 'student_roadmap' job.pk %}" onsubmit="this.querySelector('button').innerText='Thinking…'">{% csrf_token %}<button class="btn sm">{% icon 'spark' 15 %}{% if plan %}Regenerate{% else %}Make my plan{% endif %}</button></form></div>
+      {% if plan %}<div>{% for w in plan.weeks %}<div class="week"><b>{{ w.week }}</b><div><div class="title">{{ w.focus }}</div><ul>{% for t in w.tasks %}<li>{{ t }}</li>{% endfor %}</ul></div></div>{% endfor %}</div><div class="src mono small mute" style="margin-top:10px">Written by {{ plan.source }}</div>
+      {% else %}<p class="small mute">The AI turns your missing skills ({{ m.missing|join:", "|default:"none" }}) into a 3-week plan with free resources.</p>{% endif %}
+    </div>
+  </div>
+  <div class="stack">
+    <div class="card">
+      <span class="eyebrow">AI match score</span>
+      <div class="row" style="gap:18px;margin:6px 0 22px">{% ring m.score 96 %}<div><span class="chip {{ m.label|tone }}">{{ m.label }} match</span><p class="small mute" style="margin-top:8px">Skills only. Name, gender and photo are not used.</p></div></div>
+      <div class="bars">
+        <div><div class="lab"><span>Skill overlap · 70%</span><b class="mono">{{ m.skill_score }}</b></div><div class="meter"><i style="width:{{ m.skill_score }}%"></i></div></div>
+        <div><div class="lab"><span>Resume vs JD text · 30%</span><b class="mono">{{ m.text_score }}</b></div><div class="meter accent"><i style="width:{{ m.text_score }}%"></i></div></div>
+      </div>
+      <div style="margin-top:18px"><span class="eyebrow">You have</span><div class="tags">{% for s in m.matched %}<span class="tag have">{{ s }}</span>{% empty %}<span class="small mute">None of the listed skills yet</span>{% endfor %}</div></div>
+      <div style="margin-top:14px"><span class="eyebrow">To learn</span><div class="tags">{% for s in m.missing %}<span class="tag need">{{ s }}</span>{% empty %}<span class="small mute">Nothing missing</span>{% endfor %}</div></div>
+    </div>
+    <div class="card">
+      {% if app %}
+        <span class="eyebrow">Your application</span>
+        <div class="row between"><h3 style="margin:0">{{ app.get_status_display }}</h3><span class="chip {{ app.status|tone }}">{{ app.score }}% at apply</span></div>
+        <p class="small mute" style="margin-top:8px">Applied {{ app.applied_at|date:"d M Y, H:i" }}. Track it in the <a href="{% url 'student_applications' %}"><b>tracker</b></a>.</p>
+        <form method="post" action="{% url 'student_interviews' %}">{% csrf_token %}<input type="hidden" name="job" value="{{ job.pk }}"><button class="btn ghost block">{% icon 'mic' 16 %}Practise interview for this job</button></form>
+      {% elif reasons %}
+        <h3>Can't apply</h3><p class="small mute">{{ reasons|join:". " }}.</p>
+      {% else %}
+        <h3>Apply now</h3>
+        <form method="post" class="form">{% csrf_token %}{{ form.note }}<button class="btn accent block">Apply with my profile {% icon 'arrow' 16 %}</button></form>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

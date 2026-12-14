@@ -1,0 +1,30 @@
+{% extends "base.html" %}{% load ui %}
+{% block title %}Recruiter{% endblock %}{% block heading %}{{ c.name }} hiring desk{% endblock %}
+{% block actions %}<a class="btn accent" href="{% url 'job_new' %}">{% icon 'plus' 16 %}Post a job</a>{% endblock %}
+{% block content %}
+{% if not c.approved %}<div class="msg warning" style="margin-bottom:18px">{% icon 'shield' 16 %}<span>Your company is waiting for verification by the placement cell. You can post jobs now; they go live after approval.</span></div>{% endif %}
+<div class="grid g4" style="margin-bottom:18px">
+  <div class="card kpi hot"><span class="ic-box">{% icon 'briefcase' 18 %}</span><span class="eyebrow">Live jobs</span><div class="v">{{ kpi.jobs }}</div></div>
+  <div class="card kpi"><span class="ic-box">{% icon 'users' 18 %}</span><span class="eyebrow">Applicants</span><div class="v">{{ kpi.apps }}</div></div>
+  <div class="card kpi"><span class="ic-box">{% icon 'layers' 18 %}</span><span class="eyebrow">In process</span><div class="v">{{ kpi.short }}</div><div class="foot">shortlisted + interview</div></div>
+  <div class="card kpi"><span class="ic-box">{% icon 'check' 18 %}</span><span class="eyebrow">Hired</span><div class="v">{{ kpi.hired }}</div></div>
+</div>
+<div class="grid g-main">
+  <div class="card flush">
+    <div class="card-h" style="padding:20px 22px 0"><h3>Your job posts</h3></div>
+    {% if jobs %}<table class="t" style="margin-top:12px"><thead><tr><th>Job</th><th>Status</th><th>Applicants</th><th>Pipeline</th><th></th></tr></thead><tbody>
+    {% for j in jobs %}<tr>
+      <td><div class="title">{{ j.title }}</div><div class="small mute">{{ j.ctc_lpa }} LPA · closes {{ j.deadline|date:"d M" }}</div></td>
+      <td><span class="chip {{ j.status|tone }}">{{ j.get_status_display }}</span></td>
+      <td class="mono">{{ j.n }}</td>
+      <td style="min-width:120px"><div class="meter accent"><i style="width:{{ j.short|add:j.sel|pct:j.n }}%"></i></div><div class="small mute" style="margin-top:4px">{{ j.short }} in process · {{ j.sel }} hired</div></td>
+      <td class="right"><div class="row gap8" style="justify-content:flex-end"><a class="btn sm" href="{% url 'job_applicants' j.pk %}">Applicants</a><a class="btn ghost sm" href="{% url 'job_edit' j.pk %}">Edit</a>{% if j.status == 'OPEN' %}<form method="post" action="{% url 'job_close' j.pk %}">{% csrf_token %}<button class="btn ghost sm">Close</button></form>{% endif %}</div></td>
+    </tr>{% endfor %}</tbody></table>
+    {% else %}<div class="empty">{% icon 'briefcase' 34 %}<div>No jobs yet. <a href="{% url 'job_new' %}"><b>Post your first job</b></a> with an AI-written description.</div></div>{% endif %}
+  </div>
+  <div class="card">
+    <div class="card-h"><h3>Latest applicants</h3></div>
+    <div class="list">{% for a in latest %}<a href="{% url 'applicant' a.pk %}">{% ring a.score 44 %}<div class="grow"><div class="title ellipsis">{{ a.student }}</div><div class="small mute ellipsis">{{ a.job.title }}</div></div><span class="chip {{ a.status|tone }}">{{ a.get_status_display }}</span></a>{% empty %}<div class="small mute">No applicants yet.</div>{% endfor %}</div>
+  </div>
+</div>
+{% endblock %}

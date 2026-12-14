@@ -1,0 +1,22 @@
+{% load static ui %}<!doctype html>
+<html lang="en"><head>{% include "_head.html" %}<title>{% block title %}{% endblock %} · {{ BRAND }}</title></head>
+<body>
+<div class="shell">
+  <aside class="rail">
+    <a class="logo" href="{% url 'dashboard' %}" title="{{ BRAND }}"><img src="{% static 'img/logo.svg' %}" width="36" height="36" alt="{{ BRAND }}"></a>
+    <nav>{% for name, label, ic in nav %}<a class="item{% if nav_here == name %} on{% endif %}" href="{% url name %}">{% icon ic 21 %}{{ label }}</a>{% endfor %}</nav>
+    <div class="foot"><form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="item" style="all:unset;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:5px;width:100%;padding:10px 0;font-size:11px;color:#9DA3AC">{% icon 'logout' 20 %}Logout</button></form></div>
+  </aside>
+  <div class="main">
+    <header class="top">
+      <div><div class="crumb">{{ role_label }}{% block crumb %}{% endblock %}</div><h1>{% block heading %}{% endblock %}</h1></div>
+      <div class="sp"></div>
+      {% block actions %}{% endblock %}
+      <span class="aichip" title="AI model in use (change LLM_PROVIDER in .env)"><i></i>{{ AI_MODEL }}</span>
+      <div class="me"><div class="avatar">{{ user.initials }}</div><div><b>{{ user.get_full_name|default:user.username }}</b><small>{{ role_label }}</small></div></div>
+    </header>
+    <main class="page">{% include "_messages.html" %}{% block content %}{% endblock %}</main>
+  </div>
+</div>
+{% block scripts %}{% endblock %}
+</body></html>

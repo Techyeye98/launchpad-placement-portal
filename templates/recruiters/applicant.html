@@ -1,0 +1,30 @@
+{% extends "base.html" %}{% load ui %}
+{% block title %}{{ s }}{% endblock %}{% block crumb %} / {{ a.job.title }}{% endblock %}{% block heading %}{{ s }}{% endblock %}
+{% block actions %}<a class="btn ghost" href="{% url 'job_applicants' a.job.pk %}">All applicants</a>{% endblock %}
+{% block content %}
+<div class="grid g-main">
+  <div class="stack">
+    <div class="card">
+      <div class="grid g4" style="gap:12px">
+        <div><span class="eyebrow">Course</span><b>{{ s.get_course_display }}</b></div><div><span class="eyebrow">CGPA</span><b class="mono">{{ s.cgpa }}</b></div>
+        <div><span class="eyebrow">Backlogs</span><b class="mono">{{ s.backlogs }}</b></div><div><span class="eyebrow">Passing</span><b class="mono">{{ s.grad_year }}</b></div>
+      </div>
+      <div class="meta" style="margin-top:16px"><span>{{ s.user.email }}</span>{% if s.phone %}<span>{{ s.phone }}</span>{% endif %}{% if s.github %}<a href="{{ s.github }}" target="_blank" rel="noopener"><b>GitHub</b></a>{% endif %}{% if s.linkedin %}<a href="{{ s.linkedin }}" target="_blank" rel="noopener"><b>LinkedIn</b></a>{% endif %}</div>
+      {% if s.bio %}<p style="margin-top:14px">{{ s.bio }}</p>{% endif %}
+      {% if a.note %}<div class="ai-box"><span class="eyebrow">Cover note</span>{{ a.note }}</div>{% endif %}
+    </div>
+    <div class="card"><span class="eyebrow">All skills</span><div class="tags">{% for x in s.skills_list %}<span class="tag">{{ x }}</span>{% endfor %}</div>
+      {% if s.resume %}<a class="btn ghost" style="margin-top:16px" href="{% url 'applicant_resume' a.pk %}" target="_blank">{% icon 'file' 16 %}Open resume PDF</a>{% else %}<p class="small mute" style="margin-top:14px">No resume uploaded.</p>{% endif %}</div>
+  </div>
+  <div class="stack">
+    <div class="card"><span class="eyebrow">AI match for {{ a.job.title }}</span>
+      <div class="row" style="gap:18px;margin:6px 0 18px">{% ring m.score 90 %}<div class="bars grow"><div><div class="lab"><span>Skills</span><b class="mono">{{ m.skill_score }}</b></div><div class="meter"><i style="width:{{ m.skill_score }}%"></i></div></div><div><div class="lab"><span>Text</span><b class="mono">{{ m.text_score }}</b></div><div class="meter accent"><i style="width:{{ m.text_score }}%"></i></div></div></div></div>
+      <div class="tags">{% for x in m.matched %}<span class="tag have">{{ x }}</span>{% endfor %}{% for x in m.missing %}<span class="tag need">{{ x }}</span>{% endfor %}</div>
+      <p class="small mute" style="margin-top:12px">The score is advice. The final decision is always yours.</p>
+    </div>
+    <form method="post" action="{% url 'job_applicants' a.job.pk %}" class="card form">{% csrf_token %}<input type="hidden" name="app" value="{{ a.pk }}">
+      <label class="l">Status</label><select class="in" name="status">{% for v, l in statuses %}<option value="{{ v }}" {% if a.status == v %}selected{% endif %}>{{ l }}</option>{% endfor %}</select>
+      <button class="btn accent">Update status</button></form>
+  </div>
+</div>
+{% endblock %}

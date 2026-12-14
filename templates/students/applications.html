@@ -1,0 +1,22 @@
+{% extends "base.html" %}{% load ui %}
+{% block title %}Tracker{% endblock %}{% block heading %}Application tracker{% endblock %}
+{% block content %}
+<div class="stack">
+{% for a in apps %}
+  <div class="card">
+    <div class="row" style="gap:16px">
+      <div class="logo-sq">{{ a.job.company.name|first }}</div>
+      <div class="grow"><a href="{% url 'student_job' a.job.pk %}" class="title">{{ a.job.title }}</a><div class="small mute">{{ a.job.company.name }} · {{ a.job.ctc_lpa }} LPA · applied {{ a.applied_at|date:"d M Y" }}</div></div>
+      <span class="mono small">match {{ a.score }}%</span>
+      <span class="chip {{ a.status|tone }}">{{ a.get_status_display }}</span>
+      {% if a.status == 'APPLIED' %}<form method="post" action="{% url 'student_withdraw' a.pk %}">{% csrf_token %}<button class="btn danger sm" onclick="return confirm('Withdraw this application?')">Withdraw</button></form>{% endif %}
+    </div>
+    <div class="steps{% if a.status == 'REJECTED' %} rej{% endif %}">
+      {% for label, state in a.steps %}<div class="s {{ state }}"><i>{% if label == "Rejected" %}✕{% elif state == "done" %}✓{% else %}{{ forloop.counter }}{% endif %}</i>{{ label }}</div>{% endfor %}
+    </div>
+  </div>
+{% empty %}
+  <div class="card empty">{% icon 'layers' 34 %}<div>No applications yet. <a href="{% url 'student_jobs' %}"><b>Find a job</b></a></div></div>
+{% endfor %}
+</div>
+{% endblock %}

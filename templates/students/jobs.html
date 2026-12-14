@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% load ui %}
+{% block title %}Jobs{% endblock %}{% block heading %}Open jobs, ranked by your match{% endblock %}
+{% block content %}
+<form class="filters" method="get">
+  <div class="search">{% icon 'search' 17 %}<input class="in" name="q" value="{{ q }}" placeholder="Search title, company or skill"></div>
+  <select class="in" name="type" onchange="this.form.submit()"><option value="">All types</option>{% for v, l in types %}<option value="{{ v }}" {% if type == v %}selected{% endif %}>{{ l }}</option>{% endfor %}</select>
+  <select class="in" name="sort" onchange="this.form.submit()"><option value="match">Sort: best match</option><option value="ctc" {% if sort == 'ctc' %}selected{% endif %}>Sort: highest CTC</option><option value="deadline" {% if sort == 'deadline' %}selected{% endif %}>Sort: deadline</option></select>
+  <button class="btn">Search</button>
+</form>
+<p class="small mute" style="margin-bottom:12px">{{ rows|length }} job{{ rows|length|pluralize }} · green tags = skills you have, dashed red = skills to learn</p>
+<div class="jobs">{% for job, m, reasons, applied in rows %}{% include "students/_jobrow.html" %}{% empty %}<div class="card empty">{% icon 'search' 34 %}<div>No jobs match this search.</div></div>{% endfor %}</div>
+{% endblock %}
