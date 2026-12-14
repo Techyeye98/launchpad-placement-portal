@@ -18,7 +18,7 @@
     <div class="card">
       <span class="eyebrow">AI resume parser</span><h3>Resume (PDF)</h3>
       <p class="small mute">Upload a text PDF (not a photo). The parser reads it and adds any skills it finds to your profile.</p>
-      {% if p.resume %}<div class="ai-box" style="margin-bottom:12px"><div class="row gap8">{% icon 'file' 18 %}<b class="ellipsis small">{{ p.resume.name|cut:"resumes/" }}</b></div><div class="src" style="margin-top:6px">{{ p.resume_text|wordcount }} words read</div></div>{% endif %}
+      {% if p.resume %}<div class="ai-box" style="margin-bottom:12px"><div class="row gap8">{% icon 'file' 18 %}<a class="ellipsis small" href="{% url 'student_resume' %}" target="_blank"><b>{{ p.resume.name|cut:"resumes/" }}</b></a></div><div class="src" style="margin-top:6px">{{ p.resume_text|wordcount }} words read</div></div>{% endif %}
       {{ form.resume }}{% for e in form.resume.errors %}<div class="err">{{ e }}</div>{% endfor %}
     </div>
     <div class="card">

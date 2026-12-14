@@ -5,8 +5,7 @@ psycopg[binary]
 gunicorn
 whitenoise
 pdfplumber==0.11.10
-# keep Pillow below 13 so Streamlit (602/603 projects) keeps working
-Pillow>=12.2,<13
+Pillow>=11
 scikit-learn
 requests
 pytest

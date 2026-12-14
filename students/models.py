@@ -2,7 +2,7 @@ from django.conf import settings
 from django.core.validators import FileExtensionValidator, MaxValueValidator, MinValueValidator
 from django.db import models
 
-COURSES = [("BCA", "BCA"), ("BCA-AI", "BCA (AI & DA)"), ("BBA", "BBA"), ("BCOM", "B.Com"), ("MSCIT", "M.Sc IT")]
+COURSES = [("BCA", "BCA"), ("BCA-AI", "BCA (AI)"), ("BBA", "BBA"), ("BCOM", "B.Com"), ("MSCIT", "M.Sc IT")]
 
 
 def split_skills(text):

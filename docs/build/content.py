@@ -1,6 +1,8 @@
 # Report content for AI-604 Launchpad: AI Campus Placement Portal.  Each chapter: (title, [items])
-# item types: ("p", text) | ("h", text) | ("b", [bullets]) | ("t", header, rows, widths) | ("img", file, caption, width)
-#             ("shot", key, caption) | ("manual", None)
+# item types: ("p", text) | ("h", text) | ("b", [bullets]) | ("t", header, rows, widths, caption, key)
+#             ("img", file, caption, width, key) | ("shot", key, caption) | ("manual", None)
+# Figures and tables are numbered by the builder. Write {fig:key} or {tab:key} in any text to get "Figure N" / "Table N".
+# {tests} is replaced by the number of automated tests found in tests/.
 TITLE = "LAUNCHPAD"
 SUBTITLE = "(AI Campus Placement Portal)"
 HEADER = "Launchpad: AI Campus Placement Portal"
@@ -23,8 +25,8 @@ ABSTRACT = [
     "match score (70% skill overlap and 30% TF-IDF text similarity), an AI skill-gap roadmap, an AI mock interview "
     "that writes questions from the job and scores each answer, and an AI job description writer. The language model "
     "runs locally with Qwen 2.5 7B through Ollama or online with Google Gemini, and every AI feature has a rule-based "
-    "fallback so the portal never stops working. The system was verified with 30 automated tests and manual tests on "
-    "the laptop with the real model.",
+    "fallback so the portal never stops working. The system was verified with {tests} automated tests and manual tests "
+    "on the laptop with the real model.",
 ]
 KEYWORDS = ("Keywords: Web Application, Django, SDLC, Campus Placement, Resume Parsing, TF-IDF, Job Matching, Large "
             "Language Model, Ollama, Gemini, PostgreSQL, Role-Based Access.")
@@ -128,6 +130,7 @@ CH.append(("Planning and Requirement Analysis (SRS)", [
           "interface polish, testing and deployment. This model suited a small team, because a working version was "
           "always available to show and feedback from each increment improved the next."),
     ("h", "3.2 Project Plan"),
+    ("p", "{tab:plan} shows how the twelve weeks of the semester were used."),
     ("t", ["Phase", "Work done", "Duration"], [
         ["Planning", "Topic selection, study of current process, feasibility, team roles", "Week 1"],
         ["Requirement analysis", "Interviews with students/TPO, SRS, use cases", "Week 2"],
@@ -135,26 +138,58 @@ CH.append(("Planning and Requirement Analysis (SRS)", [
         ["Increment 1-2", "Accounts, roles, models, student and recruiter modules", "Weeks 5-7"],
         ["Increment 3", "AI engine: parser, match score, roadmap, interview, JD writer", "Weeks 8-9"],
         ["Increment 4", "TPO dashboard, UI design system, notices, reports", "Week 10"],
-        ["Testing", "30 automated tests, manual tests with the real LLM, bug fixing", "Week 11"],
-        ["Deployment + docs", "Local setup scripts, online deployment guide, report, PPT", "Week 12"]], [3.6, 8.8, 2.6]),
+        ["Testing", "Automated tests, manual tests with the real LLM, bug fixing", "Week 11"],
+        ["Deployment + docs", "Local setup scripts, online deployment guide, report, PPT", "Week 12"]], [3.6, 8.8, 2.6],
+     "Project plan (12 weeks).", "plan"),
     ("h", "3.3 Feasibility Study"),
     ("t", ["Type", "Finding"], [
         ["Technical", "Python, Django, scikit-learn and Ollama are free and run on the team laptop (i5, 16 GB RAM, RTX 4050 6 GB). The team already knows Python."],
         ["Economic", "All software is open source. Online hosting uses free tiers (Render, Neon PostgreSQL, Gemini API free quota). Cost: zero."],
         ["Operational", "Students, recruiters and the TPO already use web forms; the portal uses the same browser and is simpler than spreadsheets."],
-        ["Schedule", "The iterative plan fits in one semester (12 weeks) with three members."],
-        ["Legal / ethical", "Only data the student enters is stored; resumes are visible only to companies the student applied to; AI score is advisory."]], [3.0, 12.0]),
-    ("h", "3.4 Functional Requirements"),
-    ("t", ["ID", "Role", "Requirement"], FR, [1.5, 2.3, 11.2]),
-    ("h", "3.5 Non-Functional Requirements"),
+        ["Schedule", "The iterative plan fits in one semester (12 weeks) with two members."],
+        ["Legal / ethical", "Only data the student enters is stored; resumes are visible only to the student and companies the student applied to; AI score is advisory."]], [3.0, 12.0],
+     "Feasibility study.", "feas"),
+    ("h", "3.4 SRS: Purpose, Scope and Definitions"),
+    ("p", "This Software Requirements Specification follows the structure of IEEE Std 830. Its purpose is to state "
+          "what Launchpad must do, for whom and under which limits, so that design, coding and testing can be checked "
+          "against it. The product is a web portal for one college's placement season; its scope is given in 1.4. "
+          "The terms used in this report are defined in {tab:terms}."),
+    ("t", ["Term", "Meaning"], [
+        ["TPO", "Training and Placement Officer; runs the placement cell and approves companies and jobs"],
+        ["Drive", "One job opening posted by a company for the current batch"],
+        ["Eligibility", "The job's rules on CGPA, backlogs, course and deadline"],
+        ["Match score", "0-100 number that shows how well a student's skills and profile fit a job"],
+        ["LLM", "Large Language Model, a model that reads and writes natural language (Qwen, Gemini)"],
+        ["Fallback", "The rule-based answer used when no LLM is reachable"],
+        ["CTC / LPA", "Cost to company, in lakh rupees per annum"]], [3.0, 12.0], "Definitions used in the SRS.", "terms"),
+    ("h", "3.5 User Classes and Characteristics"),
+    ("t", ["User class", "Characteristics", "Main needs"], [
+        ["Student", "Final-year BCA, BCA (AI), BBA, B.Com or M.Sc IT student; uses a phone or laptop browser",
+         "One profile, eligible jobs, why they fit, preparation, status"],
+        ["Recruiter", "HR person of a visiting company; uses the portal for a few drives a year",
+         "Post jobs quickly, ranked applicants, shortlist, export"],
+        ["TPO", "College staff; one account; responsible for the placement record",
+         "Approve companies and jobs, live numbers, notices, reports"],
+        ["Administrator", "Developer or college IT; uses the Django admin panel",
+         "Fix data, create accounts; a superuser is treated as TPO"]], [3.0, 6.8, 5.2], "User classes.", "users"),
+    ("h", "3.6 Functional Requirements"),
+    ("p", "{tab:fr} lists the functional requirements. Each one is covered by at least one test in Chapter 7."),
+    ("t", ["ID", "Role", "Requirement"], FR, [1.5, 2.3, 11.2], "Functional requirements.", "fr"),
+    ("h", "3.7 Non-Functional Requirements"),
     ("b", ["Security: hashed passwords, role-based access on every page, CSRF protection, private resume download, input validation.",
            "Performance: every normal page loads in under one second with the demo data; AI calls show a progress label.",
            "Reliability: if the LLM is offline, every AI feature falls back to rules, so no page breaks.",
            "Usability: one consistent design system, clear status colours, empty states and helpful error messages.",
            "Portability: runs on Windows with SQLite, and online on Linux with PostgreSQL, by changing only the .env file.",
-           "Maintainability: one Django app per module, one file per AI feature, 30 automated tests.",
+           "Maintainability: one Django app per module, one file per AI feature, {tests} automated tests.",
            "Fairness: the match score uses only skills and text, never name, gender, photo or college."]),
-    ("h", "3.6 Hardware and Software Requirements"),
+    ("h", "3.8 Assumptions and Constraints"),
+    ("b", ["Resumes are text-based PDFs (exported from Word or an online builder); scanned images are not read.",
+           "Each student has one account and enters true academic data; the TPO can check it against college records.",
+           "The laptop demo has Ollama with Qwen 2.5 7B; without it the AI features still work with their fallbacks.",
+           "Free hosting tiers are used online, so the server may sleep and uploaded files are not permanent.",
+           "The portal is in English and serves one college and one batch at a time."]),
+    ("h", "3.9 Hardware and Software Requirements"),
     ("t", ["Item", "Minimum", "Used in this project"], [
         ["Processor", "Dual-core 2 GHz", "Intel Core i5-13450HX"],
         ["RAM", "4 GB (8 GB with Ollama)", "16 GB DDR5"],
@@ -163,8 +198,8 @@ CH.append(("Planning and Requirement Analysis (SRS)", [
         ["Language", "Python 3.10+", "Python 3.14"],
         ["Framework", "Django 5.2", "Django 5.2 LTS"],
         ["Database", "SQLite / PostgreSQL", "SQLite (laptop), PostgreSQL (online)"],
-        ["Browser", "Any modern browser", "Chrome / Edge"]], [3.6, 5.4, 6.0]),
-    ("h", "3.7 Technology Stack"),
+        ["Browser", "Any modern browser", "Chrome / Edge"]], [3.6, 5.4, 6.0], "Hardware and software requirements.", "hw"),
+    ("h", "3.10 Technology Stack"),
     ("t", ["Layer", "Technology", "Why"], [
         ["Frontend", "Django templates, custom CSS design system, vanilla JavaScript, Chart.js", "Server-rendered pages are fast and simple; no extra build step"],
         ["Backend", "Python 3, Django 5.2", "MVT, ORM, auth, admin and security built in"],
@@ -173,7 +208,8 @@ CH.append(("Planning and Requirement Analysis (SRS)", [
         ["AI - matching", "scikit-learn TfidfVectorizer + cosine similarity", "Explainable, no training data needed"],
         ["AI - generation", "Qwen 2.5 7B via Ollama, Google Gemini, Groq (switch in .env)", "Local privacy or fast cloud"],
         ["Testing", "pytest, pytest-django", "Automated unit and integration tests"],
-        ["Deployment", "Gunicorn, WhiteNoise, Render, Neon PostgreSQL", "Free tiers"]], [3.0, 6.6, 5.4]),
+        ["Deployment", "Gunicorn, WhiteNoise, Render, Neon PostgreSQL", "Free tiers"]], [3.0, 6.6, 5.4],
+     "Technology stack.", "stack"),
 ]))
 
 DD = {
@@ -202,37 +238,46 @@ CH.append(("System Design", [
           "tier is made of HTML templates styled by one CSS design system, with Chart.js for charts. The application "
           "tier contains Django views (one Django app per module) and the separate ai_engine package. The data tier "
           "is a relational database reached only through the Django ORM, a media folder for resume PDFs, and the LLM "
-          "provider."),
-    ("img", "fig_architecture.png", "Figure 1: System architecture.", 15.0),
+          "provider. {fig:arch} shows the three tiers and how a request moves between them."),
+    ("img", "fig_architecture.png", "System architecture.", 15.0, "arch"),
     ("h", "4.2 Use Case Diagram"),
-    ("p", "The use case diagram shows what each actor can do. The LLM is an external actor used by the AI roadmap and "
-          "mock interview (and the JD writer for recruiters)."),
-    ("img", "fig_usecase.png", "Figure 2: Use case diagram.", 15.0),
+    ("p", "The use case diagram in {fig:usecase} shows what each actor can do. The LLM is an external actor used by "
+          "the AI roadmap, the mock interview and the JD writer; these AI use cases are drawn in gold."),
+    ("img", "fig_usecase.png", "Use case diagram.", 14.0, "usecase"),
     ("h", "4.3 Entity Relationship Diagram"),
     ("p", "One User table holds every login, and the role field decides the dashboard. A student user has one "
           "StudentProfile and a recruiter user has one Company. A company posts many Jobs; a student makes many "
           "Applications, and the pair (job, student) is unique so nobody can apply twice. MockInterview stores "
-          "questions, answers and feedback as JSON. Notice and Activity support the TPO."),
-    ("img", "fig_er.png", "Figure 3: Entity relationship diagram.", 15.5),
+          "questions, answers and feedback as JSON. Notice and Activity support the TPO. {fig:er} shows all eight "
+          "tables with their primary keys (gold) and foreign keys (teal)."),
+    ("img", "fig_er.png", "Entity relationship diagram.", 15.5, "er"),
     ("h", "4.4 Data Flow Diagrams"),
-    ("p", "The context diagram (Level 0) shows the portal as one process with its four external entities. Level 1 "
-          "breaks it into six processes and four data stores."),
-    ("img", "fig_dfd0.png", "Figure 4: DFD Level 0 (context diagram).", 14.0),
-    ("img", "fig_dfd1.png", "Figure 5: DFD Level 1.", 15.5),
-    ("h", "4.5 Data Dictionary"),
-    ("p", "The main tables are listed below (Django adds the app name as a prefix to each table)."),
-    ("t", ["Field (accounts_user)", "Type", "Description"], DD["accounts_user"], [5.0, 4.4, 5.6]),
-    ("t", ["Field (students_studentprofile)", "Type", "Description"], DD["students_studentprofile"], [5.0, 4.4, 5.6]),
-    ("t", ["Field (jobs_job)", "Type", "Description"], DD["jobs_job"], [5.0, 4.4, 5.6]),
-    ("t", ["Field (jobs_application)", "Type", "Description"], DD["jobs_application"], [5.0, 4.4, 5.6]),
-    ("h", "4.6 User Interface Design"),
+    ("p", "The context diagram (Level 0) in {fig:dfd0} shows the portal as one process with its four external "
+          "entities: Student, Recruiter, TPO and the LLM. Level 1 in {fig:dfd1} breaks it into seven processes "
+          "(manage profile, match and apply, approve and publish, insights and report, rank and decide, AI roadmap "
+          "and interview, post job with AI) and four data stores (profiles, jobs, applications, interviews)."),
+    ("img", "fig_dfd0.png", "DFD Level 0 (context diagram).", 14.0, "dfd0"),
+    ("img", "fig_dfd1.png", "DFD Level 1.", 15.5, "dfd1"),
+    ("h", "4.5 Flowchart of a Placement Drive"),
+    ("p", "{fig:flow} follows one job from the recruiter's post to a placed student. The three decisions (TPO "
+          "approval, eligibility and the recruiter's selection) are each enforced on the server."),
+    ("img", "fig_flow.png", "Flowchart of a placement drive.", 11.0, "flow"),
+    ("h", "4.6 Data Dictionary"),
+    ("p", "The four main tables are described in {tab:dd_user} to {tab:dd_app} (Django adds the app name as a prefix "
+          "to each table name)."),
+    ("t", ["Field", "Type", "Description"], DD["accounts_user"], [5.0, 4.4, 5.6], "Data dictionary: accounts_user.", "dd_user"),
+    ("t", ["Field", "Type", "Description"], DD["students_studentprofile"], [5.0, 4.4, 5.6], "Data dictionary: students_studentprofile.", "dd_prof"),
+    ("t", ["Field", "Type", "Description"], DD["jobs_job"], [5.0, 4.4, 5.6], "Data dictionary: jobs_job.", "dd_job"),
+    ("t", ["Field", "Type", "Description"], DD["jobs_application"], [5.0, 4.4, 5.6], "Data dictionary: jobs_application.", "dd_app"),
+    ("h", "4.7 User Interface Design"),
     ("p", "The interface was designed as a product, not a template. A dark graphite icon rail on the left holds the "
           "menu for the user's role, and a white top bar shows the page title, the AI model in use and the user. Pages "
           "sit on a cool grey canvas in white cards with thin borders. One signal-orange accent marks primary actions "
           "and the active menu item; green, amber, blue and red are used only for statuses. Headings use Space "
           "Grotesk, text uses IBM Plex Sans and numbers and tags use IBM Plex Mono. The match score is shown as a "
           "circular gauge, skills as green (have) and dashed red (missing) tags, and applications as a four-step "
-          "progress bar. Fonts and Chart.js are stored inside the project so the demo works without internet."),
+          "progress bar. Fonts and Chart.js are stored inside the project so the demo works without internet. "
+          "Chapter 6 shows every main screen."),
 ]))
 
 CH.append(("Implementation", [
@@ -240,15 +285,17 @@ CH.append(("Implementation", [
     ("p", "The project has one Django app per module: accounts (custom User with role, sign up, role check), "
           "students, recruiters, jobs (Job and Application models with the eligibility rule), tpo (approvals, "
           "analytics, notices, audit log, demo data command) and ai_engine (all AI code). Every view is protected by a "
-          "role_required decorator that returns HTTP 403 when a user opens another role's page."),
+          "role_required decorator that returns HTTP 403 when a user opens another role's page. The decorator also "
+          "creates a missing student profile or company record, so a user made in the admin panel never sees an "
+          "error page, and a Django superuser is treated as the TPO."),
     ("h", "5.2 Eligibility Check"),
     ("p", "Job.eligibility(profile) returns a list of reasons why a student cannot apply: CGPA below the minimum, more "
           "backlogs than allowed, course not in the allowed list, or applications closed (status not open or deadline "
           "passed). An empty list means the student is eligible. The same rule is used on the job page, in the jobs "
           "list and again on the server when the student submits, so it cannot be bypassed from the browser."),
     ("h", "5.3 Resume Parser"),
-    ("p", "When a student uploads a PDF, pdfplumber extracts the text of the first five pages. A dictionary of more "
-          "than 100 skills and 40 aliases is turned into regular expressions with safe word boundaries that also work "
+    ("p", "When a student uploads a PDF, pdfplumber extracts the text of the first five pages. A dictionary of 88 "
+          "skills and 34 aliases is turned into regular expressions with safe word boundaries that also work "
           "for names like C++, C#, Node.js and .NET. Single-letter languages (C, R) are accepted only when they appear "
           "in a list, to avoid false matches. Email, Indian mobile number and CGPA are found with regular "
           "expressions. New skills are added to the profile and the student is told which ones were added."),
@@ -259,8 +306,8 @@ CH.append(("Implementation", [
           "the student's skills, bio and resume text and the job's title, skills and description, multiplied by 2.5 "
           "and capped at 100 because two short texts rarely exceed 0.4 similarity. The final score is 0.7 x S + 0.3 x "
           "T, with a label: Strong (75+), Good (55+), Fair (35+) or Low. The matched and missing skills are always "
-          "shown next to the number, so the score is explainable."),
-    ("img", "fig_match.png", "Figure 6: How the match score is calculated.", 15.5),
+          "shown next to the number, so the score is explainable. {fig:match} shows the two paths of the calculation."),
+    ("img", "fig_match.png", "How the match score is calculated.", 15.5, "match"),
     ("h", "5.5 LLM Layer"),
     ("p", "ai_engine/llm.py is the only file that talks to a language model. It sends plain HTTP requests with the "
           "requests library to Ollama (local), Gemini or Groq, chosen by LLM_PROVIDER in the .env file, so no code "
@@ -292,40 +339,54 @@ CH.append(("Implementation", [
            "Every page checks login and role; recruiters see only their own jobs and applicants (other IDs return 404).",
            "All forms use CSRF tokens; the ORM uses parameterised queries, so SQL injection is not possible.",
            "Templates escape all user text, which blocks cross-site scripting.",
-           "Resumes are not public files: they are served through a view that checks the recruiter's company.",
+           "Resumes are not public files: there is no /media/ URL; a PDF is sent only by a view that checks that the "
+           "user is its owner or a recruiter of a company the student applied to.",
            "Uploads accept only PDF files under 3 MB; secrets live in .env, which is excluded from Git.",
-           "In production (DEBUG off) cookies are secure and HTTPS headers from the host are trusted."]),
+           "In production (DEBUG off) the server refuses to start without a real SECRET_KEY, cookies are secure, "
+           "HTTP is redirected to HTTPS and HSTS is sent."]),
+    ("h", "5.11 Error Handling"),
+    ("p", "Every number read from a URL or form (job id, shortlist count, filter values) goes through a small to_int "
+          "helper or is checked against the allowed choices, so a wrong value shows a message instead of a crash. "
+          "Objects that are missing or belong to someone else return 404. Every AI call is wrapped in try/except and "
+          "falls back to rules. Unexpected errors are written to the console log and the user sees a simple error "
+          "page (templates/500.html) instead of a stack trace."),
 ]))
 
 CH.append(("Screenshots", [
     ("h", "6.1 Landing Page"),
-    ("shot", "home", "Figure 7: Public landing page with live statistics."),
+    ("p", "The screenshots in this chapter were taken from the running portal with the demo data (python manage.py "
+          "seed_demo) using docs/build/take_screenshots.py."),
+    ("shot", "home", "Public landing page with live statistics."),
     ("h", "6.2 Login"),
-    ("shot", "login", "Figure 8: Login page with demo accounts."),
+    ("shot", "login", "Login page with demo accounts."),
     ("h", "6.3 Student Home"),
-    ("shot", "stu_home", "Figure 9: Student home with pipeline, AI recommendations and notices."),
+    ("shot", "stu_home", "Student home with pipeline, AI recommendations and notices."),
     ("h", "6.4 Student Profile and Resume Parser"),
-    ("shot", "profile", "Figure 10: Profile page after uploading a resume PDF."),
+    ("shot", "profile", "Profile page after uploading a resume PDF; the parser added the new skills."),
     ("h", "6.5 Jobs Ranked by Match"),
-    ("shot", "jobs", "Figure 11: Open jobs ranked by the student's match score."),
+    ("shot", "jobs", "Open jobs ranked by the student's match score."),
     ("h", "6.6 Job Details, Match and Eligibility"),
-    ("shot", "job", "Figure 12: Job page with match breakdown and eligibility."),
+    ("shot", "job", "Job page with match breakdown and eligibility."),
     ("h", "6.7 AI Skill-Gap Roadmap"),
-    ("shot", "roadmap", "Figure 13: Three-week roadmap written by the LLM."),
+    ("p", "{fig:roadmap} and {fig:interview} were captured during the live tests with the local model. In "
+          "{fig:interview} the four-word answer to Q3 received 6/10; this result led to the cap described in 5.7."),
+    ("shot", "roadmap", "Three-week roadmap written by Qwen 2.5 7B (live test M3)."),
     ("h", "6.8 Application Tracker"),
-    ("shot", "tracker", "Figure 14: Application tracker with progress steps."),
+    ("shot", "tracker", "Application tracker with progress steps."),
     ("h", "6.9 AI Mock Interview"),
-    ("shot", "interview", "Figure 15: Mock interview scored by the LLM."),
+    ("shot", "interview", "Mock interview scored by Qwen 2.5 7B (live test M5, before the short-answer cap)."),
     ("h", "6.10 Recruiter Dashboard"),
-    ("shot", "rec_home", "Figure 16: Recruiter dashboard with job posts and latest applicants."),
+    ("shot", "rec_home", "Recruiter dashboard with job posts and latest applicants."),
     ("h", "6.11 Post a Job with AI"),
-    ("shot", "job_form", "Figure 17: Job form with an AI-drafted description."),
+    ("shot", "job_form", "Job form after Write with AI; with no model running the draft comes from the template."),
     ("h", "6.12 Ranked Applicants"),
-    ("shot", "applicants", "Figure 18: Applicants ranked by AI match with one-click shortlist."),
+    ("shot", "applicants", "Applicants ranked by AI match with one-click shortlist."),
     ("h", "6.13 TPO Insights Dashboard"),
-    ("shot", "tpo_home", "Figure 19: Placement insights dashboard."),
+    ("shot", "tpo_home", "Placement insights dashboard."),
     ("h", "6.14 TPO Approvals"),
-    ("shot", "approvals", "Figure 20: Approval queue for companies and job posts."),
+    ("shot", "approvals", "Approval queue for companies and job posts."),
+    ("h", "6.15 TPO Students List"),
+    ("shot", "students", "Students list with course, CGPA, skills and placement status."),
 ]))
 
 TESTS = [
@@ -359,6 +420,11 @@ TESTS = [
     ["T28", "Analytics: totals, placed, rate, gap order", "Correct numbers", "Pass"],
     ["T29", "Resume upload through profile form", "Skills merged, text saved", "Pass"],
     ["T30", "LLM gives 6/10 to a 4-word answer; model labels HR question 'N/A'", "Capped to 3; shown as HR", "Pass"],
+    ["T31", "Wrong values in URLs and forms (top=abc, app=abc, job=abc, pk empty, bad filters)", "Message or 404, never HTTP 500", "Pass"],
+    ["T32", "User made in the admin panel; Django superuser", "Profile / company created; superuser gets TPO pages", "Pass"],
+    ["T33", "Resume through /media/ URL, by its owner, by the applied company, by another company", "404, 200, 200, 404", "Pass"],
+    ["T34", "Student opens a pending job or its roadmap by URL", "404", "Pass"],
+    ["T35", "TPO blocks a company that has pending jobs", "Company blocked, pending jobs rejected", "Pass"],
 ]
 
 CH.append(("Testing", [
@@ -369,29 +435,40 @@ CH.append(("Testing", [
           "replaced by a fake that is offline by default, so the fallbacks are tested too. Finally, manual system "
           "tests were done in the browser on the laptop with the real local model (Qwen 2.5 7B through Ollama)."),
     ("h", "7.2 Automated Test Cases"),
-    ("t", ["ID", "Test case", "Expected", "Result"], TESTS, [1.3, 8.2, 4.2, 1.3]),
-    ("p", "All 30 automated tests passed (python -m pytest)."),
+    ("p", "{tab:tests} lists the automated test cases. They are in tests/test_matcher.py, tests/test_ai.py and "
+          "tests/test_portal.py."),
+    ("t", ["ID", "Test case", "Expected", "Result"], TESTS, [1.3, 8.2, 4.2, 1.3], "Automated test cases.", "tests"),
+    ("p", "All {tests} automated tests passed (python -m pytest). They run without a GPU or internet in about one "
+          "minute because the LLM is replaced by a fake function."),
     ("h", "7.3 Manual System Tests with the Real LLM"),
     ("manual", None),
+    ("h", "7.4 Robustness Review"),
+    ("p", "Before submission every page was also opened with wrong and missing values in the address bar and forms, "
+          "and with accounts created in the admin panel. Six cases that ended in an HTTP 500 error were found and "
+          "fixed; tests T31 to T35 now keep them fixed."),
 ]))
 
 CH.append(("Deployment", [
     ("h", "8.1 Local Deployment (Laptop)"),
-    ("p", "For the demo the portal runs on the laptop with SQLite and Ollama. The script setup_and_run.bat installs the "
-          "libraries, creates the database (python manage.py migrate), loads demo data (python manage.py seed_demo) "
-          "and starts the development server at http://127.0.0.1:8000. run.bat starts it again on later days. The "
-          "demo data has 6 companies, 9 jobs, 18 students and 30 applications so every screen has realistic content."),
+    ("p", "For the demo the portal runs on the laptop with SQLite and Ollama. The script setup_and_run.bat checks that "
+          "Python 3.10 or newer is installed, creates a virtual environment (.venv), installs the libraries, copies "
+          ".env.example to .env, creates the database (python manage.py migrate), loads demo data (python manage.py "
+          "seed_demo) and starts the development server at http://127.0.0.1:8000. run.bat starts it again on later "
+          "days. The demo data has 6 companies, 9 jobs, 18 students and 28 applications so every screen has "
+          "realistic content."),
     ("h", "8.2 Online Deployment"),
     ("p", "The same code runs online without changes; only the .env values change. The project is pushed to GitHub "
           "and deployed as a free Web Service on Render. build.sh installs the requirements, collects static files and "
           "runs migrations; Gunicorn serves the app and WhiteNoise serves CSS, fonts and JavaScript. The database is a "
           "free PostgreSQL instance on Neon, connected with the DATABASE_URL variable. The AI uses Google Gemini with "
           "LLM_PROVIDER=gemini and an API key from Google AI Studio, because Ollama cannot run on a free server. "
-          "DEBUG is set to False, and ALLOWED_HOSTS and CSRF_TRUSTED_ORIGINS are set to the Render address."),
+          "DEBUG is set to False, and ALLOWED_HOSTS and CSRF_TRUSTED_ORIGINS are set to the Render address. "
+          "{tab:env} compares the two set-ups."),
     ("t", ["Setting (.env)", "Laptop", "Online (Render)"], [
         ["DEBUG", "True", "False"], ["DATABASE_URL", "empty (SQLite file)", "Neon PostgreSQL URL"],
         ["LLM_PROVIDER", "ollama", "gemini"], ["ALLOWED_HOSTS", "localhost,127.0.0.1", "app-name.onrender.com"],
-        ["SECRET_KEY", "any", "long random string"]], [4.2, 5.0, 5.8]),
+        ["SECRET_KEY", "empty (dev key used)", "long random string (required)"]], [4.2, 5.0, 5.8],
+     "Settings that change between laptop and online deployment.", "env"),
     ("p", "Limitation of the free tier: the Render server sleeps after inactivity (the first visit takes some seconds) "
           "and its disk is temporary, so uploaded resume PDFs are lost on restart; the parsed resume text and skills "
           "stay safe in PostgreSQL."),
@@ -400,7 +477,7 @@ CH.append(("Deployment", [
 CH.append(("User Manual", [
     ("h", "9.1 Student"),
     ("b", ["Open the portal and choose I'm a student, or log in (demo: aarav / Demo@1234).",
-           "Profile: fill course, CGPA, backlogs, skills and links; upload your resume PDF and save. Skills found in the resume are added.",
+           "Profile: fill course, CGPA, backlogs, skills and links; upload your resume PDF and save. Skills found in the resume are added. Click the file name to open your resume.",
            "Jobs: jobs are sorted by your match score; green tags are skills you have, dashed red tags are missing.",
            "Open a job to see the match breakdown and eligibility. If eligible, add a short note and apply.",
            "Press Make my plan for a three-week AI roadmap for the missing skills.",
@@ -423,8 +500,9 @@ CH.append(("Results, Ethics and Limitations", [
     ("p", "The portal replaced the spreadsheet process end to end in the demo. Thirteen manual tests with the real model passed after three small bugs found during testing were fixed (see 7.3). A student sees, before applying, that "
           "they match a job at 72% with one missing skill and gets a plan to learn it; a recruiter opens a job and the "
           "best-fitting applicant is already at the top; the TPO sees the placement rate and the skills to train "
-          "students in without any manual counting. All 30 automated tests and all manual tests passed."),
+          "students in without any manual counting. All {tests} automated tests and all manual tests passed."),
     ("h", "10.2 Ethics and Responsible AI"),
+    ("p", "{tab:ethics} lists the risks of using AI in hiring and how the portal controls each one."),
     ("t", ["Risk", "Control in this project"], [
         ["Biased ranking", "Score uses only skills and text; never name, gender, photo, religion, caste or college"],
         ["Black-box decisions", "Matched and missing skills and both sub-scores shown with every score"],
@@ -433,7 +511,8 @@ CH.append(("Results, Ethics and Limitations", [
         ["Invented job facts", "JD writer told not to invent salary or benefits; recruiter must review; TPO approves every job"],
         ["Privacy of resumes", "Resume visible only to companies the student applied to; local LLM option keeps data on the laptop"],
         ["Fake companies", "TPO verifies each company before its jobs go live; blocked companies cannot log in"],
-        ["Accountability", "Activity log records approvals, status changes and AI calls with user and time"]], [4.2, 10.8]),
+        ["Accountability", "Activity log records approvals, status changes and AI calls with user and time"]], [4.2, 10.8],
+     "AI risks and the controls used.", "ethics"),
     ("h", "10.3 Limitations"),
     ("b", ["Scanned (image) resumes cannot be read because no OCR is used.",
            "The skill dictionary must be extended for new technologies; unknown skills are still kept as typed.",
@@ -486,12 +565,14 @@ FILES = [
     ["ai_engine/matcher.py", "70% skills + 30% TF-IDF match score"],
     ["ai_engine/coach.py, interviewer.py", "Roadmap, JD writer, mock interview"],
     ["templates/, static/", "HTML pages, CSS design system, fonts, Chart.js"],
-    ["tests/", "30 automated tests (pytest)"],
+    ["tests/", "{tests} automated tests (pytest)"],
+    ["docs/build/", "Scripts that draw the figures and build this report and the PPT"],
 ]
 RUN = [
-    "Install Python 3.10+ and Ollama, then run: ollama pull qwen2.5:7b",
-    "First time: double-click setup_and_run.bat (installs, migrates, loads demo data, starts server).",
+    "Install Python 3.10 or newer from python.org (tick Add python.exe to PATH).",
+    "Optional, for the AI features with a real model: install Ollama, then run: ollama pull qwen2.5:7b",
+    "First time: double-click setup_and_run.bat (virtual environment, libraries, database, demo data, server).",
     "Next times: double-click run.bat and open http://127.0.0.1:8000",
     "Demo logins (password Demo@1234): aarav (student), zentrix_hr (recruiter), tpo (placement cell).",
-    "Run the tests: python -m pytest",
+    "Run the tests: .venv\\Scripts\\python -m pytest",
 ]

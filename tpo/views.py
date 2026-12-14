@@ -7,7 +7,7 @@ from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 
-from accounts.utils import role_required
+from accounts.utils import role_required, to_int
 from jobs.models import Application, Job
 from recruiters.models import Company
 from students.models import COURSES, StudentProfile
@@ -62,7 +62,7 @@ def home(request):
 @TPO
 def approvals(request):
     if request.method == "POST":
-        kind, pk, ok = request.POST.get("kind"), request.POST.get("pk"), request.POST.get("ok") == "1"
+        kind, pk, ok = request.POST.get("kind"), to_int(request.POST.get("pk"), 0), request.POST.get("ok") == "1"
         if kind == "company":
             c = get_object_or_404(Company, pk=pk)
             if ok:
@@ -71,7 +71,8 @@ def approvals(request):
             else:
                 c.user.is_active = False  # blocked company cannot log in
                 c.user.save()
-            log(request.user, f"{'Approved' if ok else 'Blocked'} company {c.name}")
+                c.jobs.filter(status="PENDING").update(status="REJECTED")  # its waiting posts go with it
+            done = f"{'Approved' if ok else 'Blocked'} company {c.name}"
         elif kind == "job":
             j = get_object_or_404(Job, pk=pk)
             if ok and not j.company.approved:
@@ -79,8 +80,12 @@ def approvals(request):
                 return redirect("tpo_approvals")
             j.status = "OPEN" if ok else "REJECTED"
             j.save()
-            log(request.user, f"{'Approved' if ok else 'Rejected'} job {j}")
-        messages.success(request, "Done.")
+            done = f"{'Published' if ok else 'Rejected'} job {j}"
+        else:
+            messages.error(request, "Unknown request.")
+            return redirect("tpo_approvals")
+        log(request.user, done)
+        messages.success(request, done + ".")
         return redirect("tpo_approvals")
     return render(request, "tpo/approvals.html", {
         "companies": Company.objects.filter(approved=False, user__is_active=True).select_related("user"),
@@ -95,8 +100,10 @@ def students(request):
     if q:
         qs = qs.filter(Q(user__first_name__icontains=q) | Q(user__last_name__icontains=q) | Q(enrollment_no__icontains=q)
                        | Q(skills__icontains=q))
-    if course:
+    if course in dict(COURSES):
         qs = qs.filter(course=course)
+    else:
+        course = ""
     if placed == "yes":
         qs = qs.filter(sel__gt=0)
     elif placed == "no":
@@ -126,7 +133,10 @@ def notices(request):
 @TPO
 @require_POST
 def notice_delete(request, pk):
-    get_object_or_404(Notice, pk=pk).delete()
+    n = get_object_or_404(Notice, pk=pk)
+    log(request.user, f"Deleted notice {n.title}")
+    n.delete()
+    messages.info(request, "Notice deleted.")
     return redirect("tpo_notices")
 
 

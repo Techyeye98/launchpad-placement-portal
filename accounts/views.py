@@ -10,6 +10,7 @@ from students.models import StudentProfile
 from tpo.models import log
 
 from .forms import SignupForm
+from .utils import user_role
 
 
 def home(request):
@@ -47,5 +48,4 @@ def register(request, role):
 @login_required
 def dashboard(request):
     """Send each role to its own home page."""
-    role = "TPO" if request.user.is_superuser else request.user.role
-    return redirect({"STUDENT": "student_home", "RECRUITER": "recruiter_home", "TPO": "tpo_home"}[role])
+    return redirect({"STUDENT": "student_home", "RECRUITER": "recruiter_home", "TPO": "tpo_home"}[user_role(request.user)])

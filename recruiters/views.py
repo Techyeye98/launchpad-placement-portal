@@ -2,11 +2,11 @@ import csv
 
 from django.contrib import messages
 from django.db.models import Count, Q
-from django.http import HttpResponse, JsonResponse
+from django.http import FileResponse, Http404, HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 
-from accounts.utils import role_required
+from accounts.utils import role_required, to_int
 from ai_engine import coach
 from ai_engine.matcher import match
 from jobs.models import Application, Job
@@ -74,9 +74,13 @@ def draft_jd(request):
 @require_POST
 def close_job(request, pk):
     job = get_object_or_404(Job, pk=pk, company=request.user.company)
-    job.status = "CLOSED" if job.status == "OPEN" else job.status
-    job.save()
-    messages.info(request, f"{job.title} closed for new applications.")
+    if job.status == "OPEN":
+        job.status = "CLOSED"
+        job.save()
+        log(request.user, f"Closed job {job.title}")
+        messages.info(request, f"{job.title} closed for new applications.")
+    else:
+        messages.warning(request, f"{job.title} is not open, so there is nothing to close.")
     return redirect("recruiter_home")
 
 
@@ -85,22 +89,25 @@ def applicants(request, pk):
     job = get_object_or_404(Job, pk=pk, company=request.user.company)
     status = request.GET.get("status", "")
     apps = job.applications.select_related("student__user")
-    if status:
+    if status in Application.Status.values:
         apps = apps.filter(status=status)
+    else:
+        status = ""
     if request.method == "POST":
         if "top" in request.POST:  # shortlist top-N by AI score
-            n = max(1, min(50, int(request.POST.get("top") or 5)))
+            n = max(1, min(50, to_int(request.POST.get("top"), 5)))
             ids = list(job.applications.filter(status="APPLIED").order_by("-score").values_list("id", flat=True)[:n])
             Application.objects.filter(id__in=ids).update(status="SHORTLISTED")
             log(request.user, f"Shortlisted top {len(ids)} for {job.title}")
             messages.success(request, f"Shortlisted {len(ids)} applicant(s) with the highest match scores.")
         else:
-            app = get_object_or_404(Application, pk=request.POST.get("app"), job=job)
+            app = get_object_or_404(Application, pk=to_int(request.POST.get("app"), 0), job=job)
             new = request.POST.get("status")
-            if new in Application.Status.values:
+            if new in Application.Status.values and new != app.status:
                 app.status = new
                 app.save()
                 log(request.user, f"{app.student} -> {new} for {job.title}")
+                messages.success(request, f"{app.student} is now {app.get_status_display()}.")
         return redirect(request.get_full_path())
     rows = []
     for a in apps:
@@ -136,8 +143,16 @@ def applicant(request, pk):
 @RECRUITER
 def resume(request, pk):
     """Resumes are not public files: only the company the student applied to can open them."""
-    from django.http import FileResponse, Http404
     a = get_object_or_404(Application, pk=pk, job__company=request.user.company)
-    if not a.student.resume:
-        raise Http404
-    return FileResponse(a.student.resume.open("rb"), content_type="application/pdf")
+    return pdf_response(a.student)
+
+
+def pdf_response(profile):
+    """Send a student's resume PDF, or 404 if there is none (or the file was lost, e.g. after a free-host restart)."""
+    if not profile.resume:
+        raise Http404("No resume uploaded")
+    try:
+        f = profile.resume.open("rb")
+    except FileNotFoundError:
+        raise Http404("Resume file not found") from None
+    return FileResponse(f, content_type="application/pdf", filename=f"resume_{profile.user.username}.pdf")

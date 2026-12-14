@@ -4,13 +4,14 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.views.decorators.http import require_POST
 
-from accounts.utils import role_required
+from accounts.utils import role_required, to_int
 from ai_engine import coach, interviewer
 from ai_engine.matcher import match
 from ai_engine.models import MockInterview
 from ai_engine.resume_parser import parse_resume
 from ai_engine.skills import normalize
 from jobs.models import Application, Job
+from recruiters.views import pdf_response
 from tpo.models import Notice, log
 
 from .forms import ApplyForm, ProfileForm
@@ -20,6 +21,11 @@ STUDENT = role_required("STUDENT")
 
 def _open_jobs():
     return Job.objects.filter(status="OPEN", company__approved=True).select_related("company")
+
+
+def _visible_jobs():
+    """Jobs a student may look at: published (open or closed) jobs of verified companies."""
+    return Job.objects.filter(status__in=["OPEN", "CLOSED"], company__approved=True).select_related("company")
 
 
 @STUDENT
@@ -70,14 +76,22 @@ def profile(request):
 
 
 @STUDENT
+def my_resume(request):
+    """The student's own resume (media files are not served publicly)."""
+    return pdf_response(request.user.student)
+
+
+@STUDENT
 def jobs(request):
     p = request.user.student
     qs = _open_jobs()
     q, jtype, sort = request.GET.get("q", ""), request.GET.get("type", ""), request.GET.get("sort", "match")
     if q:
         qs = qs.filter(Q(title__icontains=q) | Q(company__name__icontains=q) | Q(skills__icontains=q))
-    if jtype:
+    if jtype in dict(Job.TYPES):
         qs = qs.filter(job_type=jtype)
+    else:
+        jtype = ""
     applied = set(p.applications.values_list("job_id", flat=True))
     rows = [(job, match(p, job), job.eligibility(p), job.id in applied) for job in qs]
     if sort == "ctc":
@@ -92,14 +106,15 @@ def jobs(request):
 @STUDENT
 def job_detail(request, pk):
     p = request.user.student
-    job = get_object_or_404(Job.objects.select_related("company"), pk=pk, company__approved=True)
-    if job.status not in ("OPEN", "CLOSED"):
-        return redirect("student_jobs")
+    job = get_object_or_404(_visible_jobs(), pk=pk)
     m = match(p, job)
     app = p.applications.filter(job=job).first()
     reasons = job.eligibility(p)
     form = ApplyForm(request.POST or None)
-    if request.method == "POST" and not app:
+    if request.method == "POST" and app:
+        messages.info(request, "You have already applied to this job.")
+        return redirect("student_job", pk=pk)
+    if request.method == "POST":
         if reasons:
             messages.error(request, "You are not eligible: " + "; ".join(reasons))
         elif form.is_valid():
@@ -118,7 +133,7 @@ def job_detail(request, pk):
 @require_POST
 def job_roadmap(request, pk):
     p = request.user.student
-    job = get_object_or_404(Job, pk=pk)
+    job = get_object_or_404(_visible_jobs(), pk=pk)
     plan, source = coach.roadmap(match(p, job)["missing"], job.title)
     request.session[f"plan_{pk}"] = {"weeks": plan, "source": source}
     log(request.user, f"AI roadmap for {job.title} ({source})")
@@ -152,14 +167,14 @@ def applications(request):
 def interviews(request):
     p = request.user.student
     if request.method == "POST":
-        job = Job.objects.filter(pk=request.POST.get("job") or 0).first()
+        job = _visible_jobs().filter(pk=to_int(request.POST.get("job"), 0)).first()
         role = job.title if job else (request.POST.get("role") or "Software Developer Fresher")
         skills = job.skills_list if job else p.skills_list
         qs, source = interviewer.make_questions(role, skills[:5])
         iv = MockInterview.objects.create(student=p, job=job, role_title=role, questions=qs, source=source)
         log(request.user, f"Started mock interview: {role} ({source})")
         return redirect("student_interview", pk=iv.pk)
-    jobs = list(Job.objects.filter(applications__student=p).select_related("company"))
+    jobs = list(_visible_jobs().filter(applications__student=p))
     jobs += [j for j in _open_jobs()[:8] if j not in jobs]
     return render(request, "students/interviews.html", {"items": p.interviews.all(), "jobs": jobs})
 

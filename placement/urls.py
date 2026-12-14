@@ -1,5 +1,3 @@
-from django.conf import settings
-from django.conf.urls.static import static
 from django.contrib import admin
 from django.contrib.auth import views as auth
 from django.urls import path
@@ -18,6 +16,7 @@ urlpatterns = [
     # student
     path("s/", stu.home, name="student_home"),
     path("s/profile/", stu.profile, name="student_profile"),
+    path("s/profile/resume/", stu.my_resume, name="student_resume"),
     path("s/jobs/", stu.jobs, name="student_jobs"),
     path("s/jobs/<int:pk>/", stu.job_detail, name="student_job"),
     path("s/jobs/<int:pk>/roadmap/", stu.job_roadmap, name="student_roadmap"),
@@ -46,7 +45,7 @@ urlpatterns = [
     path("t/export.csv", tpo.export, name="tpo_export"),
     path("admin/", admin.site.urls),
 ]
-if settings.DEBUG:
-    urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
+# Media files (resume PDFs) are NOT served as public URLs. They are sent only through
+# student_resume (the owner) and applicant_resume (a company the student applied to).
 
 admin.site.site_header = "Launchpad · Placement Portal admin"

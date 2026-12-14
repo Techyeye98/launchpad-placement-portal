@@ -8,7 +8,7 @@ LINES = [
     ("Helvetica-Bold", 20, "Neel Kothari"),
     ("Helvetica", 10, "neel.kothari@student.vnsgu.ac.in  |  +91 98251 44321  |  github.com/neelk"),
     ("Helvetica-Bold", 12, "Education"),
-    ("Helvetica", 10, "TYBCA (AI & Data Analytics), VNSGU Surat, 2024-2027   CGPA: 8.4"),
+    ("Helvetica", 10, "TYBCA (Artificial Intelligence), VNSGU Surat, 2024-2027   CGPA: 8.4"),
     ("Helvetica-Bold", 12, "Skills"),
     ("Helvetica", 10, "Python, SQL, Django, REST API, Git, Docker, Pandas, Power BI, Communication"),
     ("Helvetica-Bold", 12, "Projects"),

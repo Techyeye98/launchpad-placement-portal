@@ -7,7 +7,7 @@ from jobs.models import Application, Job
 from recruiters.models import Company
 from tpo.views import analytics
 
-from .conftest import login
+from .conftest import SAMPLE_RESUME, login
 
 pytestmark = pytest.mark.django_db
 
@@ -135,16 +135,79 @@ def test_analytics_numbers(demo):
 
 
 def test_resume_upload_adds_skills(client, demo, tmp_path, settings):
-    import sys
-    from pathlib import Path
-
     from django.core.files.uploadedfile import SimpleUploadedFile
-    sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "demo_resumes"))
-    from make_sample import make
     settings.MEDIA_ROOT = tmp_path
     login(client, "sara")
-    pdf = SimpleUploadedFile("cv.pdf", make(tmp_path / "cv.pdf").read_bytes(), content_type="application/pdf")
+    pdf = SimpleUploadedFile("cv.pdf", SAMPLE_RESUME.read_bytes(), content_type="application/pdf")
     client.post(reverse("student_profile"), {"first_name": "Sara", "email": "s@x.com", "course": "BCA", "grad_year": 2027,
                                              "cgpa": "5.8", "backlogs": 1, "skills": "PHP, mysql", "resume": pdf})
     p = User.objects.get(username="sara").student
     assert "Docker" in p.skills_list and "MySQL" in p.skills_list and p.resume_text
+
+
+def test_bad_form_values_never_crash(client, demo):
+    """Typed-in or tampered values must give a normal page, not a server error (HTTP 500)."""
+    login(client, "zentrix_hr")
+    job = Job.objects.get(title="ML Engineer (Fresher)")
+    url = reverse("job_applicants", args=[job.pk])
+    assert client.post(url, {"top": "abc"}).status_code == 302
+    assert client.post(url, {"app": "abc", "status": "SELECTED"}).status_code == 404
+    assert client.get(url + "?status=junk").status_code == 200
+    client.logout()
+    login(client, "aarav")
+    assert client.post(reverse("student_interviews"), {"job": "abc"}).status_code == 302
+    assert client.get(reverse("student_jobs") + "?type=zz&sort=zz").status_code == 200
+    client.logout()
+    login(client, "tpo")
+    assert client.post(reverse("tpo_approvals"), {"kind": "job", "pk": "abc", "ok": "1"}).status_code == 404
+    assert client.post(reverse("tpo_approvals"), {}).status_code == 302
+
+
+def test_admin_created_users_get_profile_and_superuser_is_tpo(client, db):
+    User.objects.create_user("s1", password="Demo@1234", role="STUDENT")
+    User.objects.create_user("r1", password="Demo@1234", role="RECRUITER", first_name="Acme")
+    User.objects.create_superuser("root", "root@x.com", "Demo@1234")
+    login(client, "s1")
+    assert client.get(reverse("student_home")).status_code == 200
+    client.logout()
+    login(client, "r1")
+    assert client.get(reverse("recruiter_home")).status_code == 200
+    assert Company.objects.get(user__username="r1").approved is False
+    client.logout()
+    login(client, "root")
+    assert client.get(reverse("tpo_home")).status_code == 200
+    assert client.get(reverse("student_home")).status_code == 403
+
+
+def test_resume_is_private(client, demo, tmp_path, settings):
+    from django.core.files.uploadedfile import SimpleUploadedFile
+    settings.MEDIA_ROOT = tmp_path
+    p = User.objects.get(username="aarav").student
+    p.resume = SimpleUploadedFile("cv.pdf", SAMPLE_RESUME.read_bytes(), content_type="application/pdf")
+    p.save()
+    assert client.get("/media/" + p.resume.name).status_code == 404  # no public URL
+    login(client, "aarav")
+    assert client.get(reverse("student_resume")).status_code == 200  # owner
+    client.logout()
+    login(client, "zentrix_hr")  # aarav applied to Zentrix
+    app = Application.objects.get(student=p, job__company__name="Zentrix AI")
+    assert client.get(reverse("applicant_resume", args=[app.pk])).status_code == 200
+    client.logout()
+    login(client, "tcs_hr")  # aarav never applied to TCS
+    assert client.get(reverse("applicant_resume", args=[app.pk])).status_code == 404
+
+
+def test_student_cannot_open_pending_job_or_its_roadmap(client, demo):
+    login(client, "aarav")
+    job = Job.objects.get(status="PENDING")
+    assert client.get(reverse("student_job", args=[job.pk])).status_code == 404
+    assert client.post(reverse("student_roadmap", args=[job.pk])).status_code == 404
+
+
+def test_blocking_company_rejects_its_pending_jobs(client, demo):
+    login(client, "tpo")
+    c = Company.objects.get(approved=False)
+    client.post(reverse("tpo_approvals"), {"kind": "company", "pk": c.pk, "ok": "0"})
+    c.user.refresh_from_db()
+    assert c.user.is_active is False
+    assert not c.jobs.filter(status="PENDING").exists()

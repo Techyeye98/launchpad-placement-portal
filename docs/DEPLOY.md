@@ -33,7 +33,7 @@ Demo ke liye laptop hi kaafi hai (`setup_and_run.bat`). Online link chahiye toh 
 3. **Environment variables** (Advanced):
    | Key | Value |
    |---|---|
-   | `SECRET_KEY` | koi lamba random text |
+   | `SECRET_KEY` | lamba random text (zaroori: DEBUG=False pe iske bina server start nahi hoga). Banane ke liye: `python -c "import secrets; print(secrets.token_urlsafe(50))"` |
    | `DEBUG` | `False` |
    | `ALLOWED_HOSTS` | `launchpad-xyz.onrender.com` (apna Render URL) |
    | `CSRF_TRUSTED_ORIGINS` | `https://launchpad-xyz.onrender.com` |
@@ -49,6 +49,7 @@ Demo ke liye laptop hi kaafi hai (`setup_and_run.bat`). Online link chahiye toh 
 ## Dhyan rakho
 - Free Render service 15 min idle ke baad so jaati hai. Pehli request pe ~30-60 sec lagte hain. Viva se 2 min pehle link ek baar khol lo.
 - Free Render pe disk temporary hai: **uploaded resume PDFs restart pe chale jaate hain**. Parsed skills aur resume text DB (Neon) mein safe rehte hain. Report ch. 8 mein yeh limitation likha hai.
+- Live site pe HTTP apne aap HTTPS pe redirect hota hai (SECURE_SSL_REDIRECT + HSTS).
 - `ALLOWED_HOSTS` / `CSRF_TRUSTED_ORIGINS` galat ho toh "Bad Request (400)" ya "CSRF failed" aayega. URL exact copy karo, `https://` sirf CSRF wale mein.
 - Gemini quota khatam ho jaye toh bhi app chalega: har AI feature ka rule-based fallback hai.
 - Gemini model naam Google badalta rehta hai. Error aaye toh https://ai.google.dev/gemini-api/docs/models pe current "flash-lite" naam dekh ke `GEMINI_MODEL` badlo.

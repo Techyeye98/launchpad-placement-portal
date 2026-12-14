@@ -1,3 +1,4 @@
+from accounts.utils import user_role
 from ai_engine import llm
 
 NAV = {
@@ -19,7 +20,7 @@ def site(request):
     ctx = {"BRAND": "Launchpad", "AI_MODEL": llm.model_name()}
     u = getattr(request, "user", None)
     if u and u.is_authenticated:
-        role = "TPO" if u.is_superuser else u.role
+        role = user_role(u)
         here = getattr(request.resolver_match, "url_name", "") or ""
         ctx["nav"] = NAV.get(role, [])
         ctx["nav_here"] = PARENT.get(here, here)

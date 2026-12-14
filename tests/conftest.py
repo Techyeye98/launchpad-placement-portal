@@ -1,3 +1,5 @@
+from pathlib import Path
+
 import pytest
 from django.core.management import call_command
 
@@ -17,6 +19,10 @@ def offline_llm():
 @pytest.fixture
 def demo(db):
     call_command("seed_demo", verbosity=0)
+
+
+# committed demo resume, so the tests do not need reportlab (only make_sample.py uses it)
+SAMPLE_RESUME = Path(__file__).resolve().parent.parent / "demo_resumes" / "sample_resume.pdf"
 
 
 def login(client, username):

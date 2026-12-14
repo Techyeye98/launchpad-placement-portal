@@ -29,7 +29,7 @@ Upar simple explanation hai, neeche likely viva questions. "Viva line" English m
 | LLM | **Qwen 2.5 7B via Ollama** (local), Gemini/Groq (online) | Roadmap, mock interview, JD writer. Plain `requests` se call. |
 | Static files | **WhiteNoise** | Production mein CSS/JS serve. |
 | Server | **Gunicorn** + Render | Free online hosting. |
-| Testing | **pytest + pytest-django** | 30 automated tests. |
+| Testing | **pytest + pytest-django** | 35 automated tests. |
 
 ## 4. Model / training
 - **Koi model train nahi kiya.** Match score ek formula hai (explainable), ML training nahi.
@@ -68,17 +68,18 @@ Ek student ek job pe sirf ek baar apply kar sakta hai: `unique_together (job, st
 
 ## 9. SDLC
 **Iterative / incremental model.** 4 increments: (1) accounts + roles, (2) jobs + eligibility + apply, (3) AI engine, (4) TPO dashboard + UI polish. Har increment ke baad test aur feedback.
-Documents: SRS (ch. 3), design (ch. 4: architecture, use case, ER, DFD 0/1, data dictionary), testing (ch. 7), deployment (ch. 8), user manual (ch. 9).
+Documents: SRS (ch. 3: purpose, definitions, user classes, FR, NFR, constraints), design (ch. 4: architecture, use case, ER, DFD 0/1, flowchart, data dictionary), testing (ch. 7), deployment (ch. 8), user manual (ch. 9).
 
 ## 10. Security
 - Password hashed (Django PBKDF2), password validators.
 - Har page pe `role_required`: student TPO page khole toh 403.
 - CSRF token har form pe. ORM = parametrised queries, SQL injection nahi.
-- Resume sirf PDF, max 3 MB. Recruiter sirf apni company pe apply kiye student ka resume dekh sakta hai.
-- Secrets `.env` mein, GitHub pe nahi. Production mein DEBUG off, secure cookies.
+- Resume sirf PDF, max 3 MB. Koi public /media/ link nahi: resume sirf student khud ya woh company dekh sakti hai jahan student ne apply kiya (view check karta hai).
+- Secrets `.env` mein, GitHub pe nahi. Production mein DEBUG off, SECRET_KEY zaroori, secure cookies, HTTPS redirect + HSTS.
+- Galat input (jaise `?top=abc`) pe 500 error nahi, message ya 404 aata hai.
 
 ## 11. Testing
-- **30 automated tests** (pytest): matcher, skills aliases, parser, eligibility, apply twice block, role 403, LLM fallback (fake LLM), CSV export...
+- **35 automated tests** (pytest): matcher, skills aliases, parser, eligibility, apply twice block, role 403, LLM fallback (fake LLM), CSV export, galat URL values pe crash nahi, private resume, admin-created users...
 - **13 manual tests** real Qwen ke saath laptop pe, sab pass.
 - Live test mein 4 bugs mile aur fix: (1) list ordering lost, (2) LLM ne 4-word answer ko 6/10 diya → code cap, (3) "N/A" skill chip, (4) 800px pe topbar wrap.
 

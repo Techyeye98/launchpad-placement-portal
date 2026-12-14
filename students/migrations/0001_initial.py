@@ -33,7 +33,7 @@ class Migration(migrations.Migration):
                     models.CharField(
                         choices=[
                             ("BCA", "BCA"),
-                            ("BCA-AI", "BCA (AI & DA)"),
+                            ("BCA-AI", "BCA (AI)"),
                             ("BBA", "BBA"),
                             ("BCOM", "B.Com"),
                             ("MSCIT", "M.Sc IT"),

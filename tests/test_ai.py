@@ -47,18 +47,15 @@ def test_interview_llm_cannot_score_blank_answers():
 
 
 def test_jd_writer_fallback():
-    text, src = coach.write_jd("Data Analyst", "SQL, Excel", "Acme")
+    text, src = coach.write_jd("BI Trainee", "SQL, Excel", "Acme")
     assert src == "template" and "SQL" in text
 
 
-def test_real_pdf_resume_parsing(tmp_path):
-    import sys
-    from pathlib import Path
-    sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "demo_resumes"))
-    from make_sample import make
-
+def test_real_pdf_resume_parsing():
     from ai_engine.resume_parser import parse_resume
-    text, info = parse_resume(make(tmp_path / "r.pdf"))
+
+    from .conftest import SAMPLE_RESUME
+    text, info = parse_resume(SAMPLE_RESUME)
     assert "Neel Kothari" in text
     assert {"Python", "Django", "Docker", "Power BI"} <= set(info["skills"])
     assert info["cgpa"] == 8.4

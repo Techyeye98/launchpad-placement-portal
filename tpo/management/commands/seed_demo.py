@@ -10,7 +10,7 @@ from accounts.models import User
 from ai_engine.matcher import match
 from jobs.models import Application, Job
 from recruiters.models import Company
-from students.models import StudentProfile
+from students.models import COURSES, StudentProfile
 from tpo.models import Activity, Notice
 
 PASSWORD = "Demo@1234"
@@ -27,7 +27,7 @@ COMPANIES = [
 JOBS = [  # company, title, type, ctc, min cgpa, skills, courses, status
     ("Infosys", "Systems Engineer", "FULL", 3.6, 6.0, "Python, SQL, DSA, OOP, Communication", "", "OPEN"),
     ("TCS", "Assistant System Engineer", "FULL", 3.4, 6.0, "Java, SQL, OOP, Communication, Problem Solving", "", "OPEN"),
-    ("TCS", "Data Analyst Trainee", "FULL", 4.2, 6.5, "Excel, SQL, Power BI, Statistics, Python", "", "CLOSED"),
+    ("TCS", "Business Intelligence Trainee", "FULL", 4.2, 6.5, "Excel, SQL, Power BI, Statistics, Python", "", "CLOSED"),
     ("Bluedart Analytics", "Power BI Developer", "FULL", 4.8, 6.5, "Power BI, SQL, Excel, Data Visualization", "BCA-AI,BCA,MSCIT", "OPEN"),
     ("CraftByte Labs", "Django Developer", "PPO", 5.0, 6.5, "Python, Django, REST API, Git, PostgreSQL", "BCA,BCA-AI,MSCIT", "OPEN"),
     ("CraftByte Labs", "Frontend Developer Intern", "INTERN", 2.4, 6.0, "HTML, CSS, JavaScript, React, Git", "", "OPEN"),
@@ -63,18 +63,18 @@ FLOW = {  # student -> [(job title, final status)]
     "kabir": [("Django Developer", "SELECTED"), ("Systems Engineer", "APPLIED")],
     "isha": [("Frontend Developer Intern", "SHORTLISTED")],
     "rohan": [("Assistant System Engineer", "SELECTED"), ("Systems Engineer", "REJECTED")],
-    "ananya": [("Data Analyst Trainee", "SELECTED"), ("Power BI Developer", "SHORTLISTED")],
+    "ananya": [("Business Intelligence Trainee", "SELECTED"), ("Power BI Developer", "SHORTLISTED")],
     "vivaan": [("Systems Engineer", "SELECTED"), ("Assistant System Engineer", "APPLIED")],
-    "yash": [("Data Analyst Trainee", "REJECTED"), ("Power BI Developer", "APPLIED")],
+    "yash": [("Business Intelligence Trainee", "REJECTED"), ("Power BI Developer", "APPLIED")],
     "dev": [("Assistant System Engineer", "APPLIED")],
     "riya": [("GenAI Intern", "INTERVIEW")],
     "arjun": [("ML Engineer (Fresher)", "APPLIED"), ("Systems Engineer", "APPLIED")],
     "nisha": [("Django Developer", "INTERVIEW"), ("Frontend Developer Intern", "APPLIED")],
     "harsh": [("Assistant System Engineer", "SHORTLISTED")],
-    "pooja": [("Power BI Developer", "SELECTED"), ("Data Analyst Trainee", "REJECTED")],
+    "pooja": [("Power BI Developer", "SELECTED"), ("Business Intelligence Trainee", "REJECTED")],
     "karan": [("Frontend Developer Intern", "APPLIED")],
     "tanvi": [("ML Engineer (Fresher)", "APPLIED"), ("GenAI Intern", "APPLIED")],
-    "meera": [("Data Analyst Trainee", "REJECTED")],
+    "meera": [("Business Intelligence Trainee", "REJECTED")],
 }
 
 
@@ -112,7 +112,7 @@ class Command(BaseCommand):
             u = User.objects.create_user(uname, f"{uname}@student.vnsgu.ac.in", PASSWORD, first_name=first, last_name=last)
             profiles[uname] = StudentProfile.objects.create(
                 user=u, enrollment_no=f"23BCA{3100 + i}", course=course, cgpa=cg, skills=skills, grad_year=2027,
-                phone=f"98250{10000 + i * 37}", bio=f"Final year {course} student interested in {skills.split(',')[0]}.",
+                phone=f"98250{10000 + i * 37}", bio=f"Final year {dict(COURSES)[course]} student interested in {skills.split(',')[0]}.",
                 backlogs=1 if uname == "sara" else 0, github=f"https://github.com/{uname}-demo")
         for uname, pairs in FLOW.items():
             p = profiles[uname]
@@ -121,7 +121,7 @@ class Command(BaseCommand):
                 Application.objects.create(job=jobs[title], student=p, status=status, score=m["score"],
                                            matched=", ".join(m["matched"]), missing=", ".join(m["missing"]))
         Notice.objects.create(title="Zentrix AI pre-placement talk on Monday, 10 AM, Seminar Hall", pinned=True,
-                              body="All BCA (AI & DA) students must attend. Bring an updated resume.")
+                              body="All BCA (AI) and M.Sc IT students must attend. Bring an updated resume.")
         Notice.objects.create(title="Resume review week",
                               body="Upload your resume PDF on the portal. The AI parser fills your skills automatically.")
         Activity.objects.create(user=tpo, action="Loaded demo data")
